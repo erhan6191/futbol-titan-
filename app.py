@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v21.2 — ULTIMATE OTOPILOT PRO (ANALIZ)",
+    page_title="Spor Toto AI Pro v21.3 — ULTIMATE OTOPILOT PRO (HATA KORUMALI)",
     page_icon="🏆",
     layout="wide"
 )
@@ -70,7 +70,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- HTML KULLANIM KILAVUZU ---
-KULLANIM_KILAVUZU_HTML = "<!doctype html><html lang='tr'><head><meta charset='utf-8'><title>Spor Toto AI Pro v21.2 — Ultimate Otopilot Pro</title><style>body{max-width:760px;margin:48px auto;font:17px/1.65 system-ui,Arial;color:#243044;padding:0 20px}h1{color:#14375b}li{margin-bottom:10px}.note{padding:12px 16px;border-left:4px solid #2563eb;background:#f5f8ff}</style></head><body><h1>SPOR TOTO AI PRO v21.2 — ULTIMATE OTOPİLOT PRO</h1><p>v21.2 yükseltmeleri: (1) <b>%85 Eşikli 2. Geçiş + Boşta Kalan Bütçeyle 13+/14+ Yoğunlaştırma (3. Geçiş)</b>, (2) <b>+15p Kritik Halk Tuzağı Banko Engeli</b>, (3) <b>Dengeli 14/13/12 Otopilot Puanlama</b>, (4) <b>Tam v21.2 Oturum Yedekleme & Kupon Koruyucu Geri Yükleme</b> ve (5) <b>Deterministik Eşit Olasılık Kademe Sıralaması</b>.</p><ol><li>Sol menüde <b>🟢 Otopilot</b> modunu, API anahtarınızı ve bütçenizi (varsayılan 5.000 TL / 500 kolon) belirleyin.</li><li><b>ADIM 1:</b> Bülten günlerini yükleyip resmî 15 maçı seçin ve sırayı onaylayın.</li><li><b>ADIM 2 (İsteğe Bağlı):</b> Varsa halk yüzdelerini, İddaa 1-X-2 oranlarını ve kesinleştirmek istediğiniz kilitli maçlarınızı girin.</li><li><b>ADIM 3:</b> <b>🚀 TEK TIKLA 3'LÜ OTOPİLOTU BAŞLAT</b> düğmesine basın; 14, 13 ve 12 Garanti paketleri G0 çekirdek ve 2. geçiş bütçe yükseltici ile hazır olsun.</li><li><b>3'lü Karşılaştırma Paneli</b>nden istediğiniz sistemi anında seçip <b>ADIM 4</b>'te A01–A10 denetimli TXT/ZIP dosyalarınızı indirin.</li><li><b>3. Sonuç Takibi:</b> Son maçlara 14/15 adayı girdiğinizde <b>Son Maçlar Sigorta Hesaplayıcısı</b> ile Eşit Net Kâr veya Sıfır Zarar sigorta tutarlarını anında görün.</li></ol><p class='note'><b>Önemli:</b> Kapsama, simülasyon ve sigorta hesapları tanımlı varsayımlara dayalı analiz araçlarıdır; gerçek maç sonucu veya kazanç garantisi yoktur.</p></body></html>"
+KULLANIM_KILAVUZU_HTML = "<!doctype html><html lang='tr'><head><meta charset='utf-8'><title>Spor Toto AI Pro v21.3 — Ultimate Otopilot Pro (Hata Korumalı)</title><style>body{max-width:760px;margin:48px auto;font:17px/1.65 system-ui,Arial;color:#243044;padding:0 20px}h1{color:#14375b}li{margin-bottom:10px}.note{padding:12px 16px;border-left:4px solid #2563eb;background:#f5f8ff}</style></head><body><h1>SPOR TOTO AI PRO v21.3 — ULTIMATE OTOPİLOT PRO (HATA KORUMALI)</h1><p>v21.3 Hata Korumalı yükseltmeleri: (1) <b>Verili Akıllı Kilit Ekranı</b> (Model %, Halk/Tuzak ve Öneri sütunlarıyla kör kilitlemeyi bitirir), (2) <b>Tuzak & Düşük Olasılık Kilit Kalkanı</b> (%62 altı veya +12p tuzaklı banko kilitlerini otomatik G0 Çekirdek çifteye çevirir), (3) <b>Yeni Kilit Türü: 🛡️ G0 Çekirdek (Oto Çifte)</b>, (4) <b>Otopilot vs. Benim Müdahalem (Önce–Sonra Delta Raporu)</b> + tek tıkla Saf Otopilota anında dönüş ve (5) <b>Satır Kayması Korumalı Halk/İddaa Önizleme Tablosu</b>.</p><ol><li>Sol menüde <b>🟢 Otopilot</b> modunu, API anahtarınızı ve bütçenizi belirleyin (Kilit Güvenlik Kalkanı varsayılan olarak AÇIKTIR).</li><li><b>ADIM 1:</b> Bülten günlerini yükleyip resmî 15 maçı seçin ve sırayı onaylayın.</li><li><b>ADIM 2 (İsteğe Bağlı):</b> Halk yüzdesi ve İddaa oranlarını satır–maç önizlemesiyle doğrulayın; Kilitli Maçlarım sekmesinde verileri görerek (tercihen G0 Çekirdek / Kapalı) kilit verin.</li><li><b>ADIM 3:</b> <b>🚀 TEK TIKLA 3'LÜ OTOPİLOTU BAŞLAT</b> düğmesine basın; kilit verdiyseniz sistem müdahalenizin etkisini Saf Otopilot ile otomatik kıyaslar.</li><li><b>3'lü Karşılaştırma Paneli</b>nden istediğiniz sistemi anında seçip <b>ADIM 4</b>'te A01–A10 denetimli TXT/ZIP dosyalarınızı indirin.</li><li><b>3. Sonuç Takibi:</b> Son maçlara 14/15 adayı girdiğinizde <b>Son Maçlar Sigorta Hesaplayıcısı</b> ile Eşit Net Kâr veya Sıfır Zarar sigorta tutarlarını anında görün.</li></ol><p class='note'><b>Önemli:</b> Kapsama, simülasyon ve sigorta hesapları tanımlı varsayımlara dayalı analiz araçlarıdır; gerçek maç sonucu veya kazanç garantisi yoktur.</p></body></html>"
 
 # --- SESSION STATE BAŞLATMA ---
 varsayilan_state = {
@@ -97,9 +97,13 @@ varsayilan_state = {
     "canli_sonuclar_baz": ["⏳ Bekliyor"] * 15,
     "canli_skor_metni": ["-"] * 15,
     "kalan_kota": "Bilinmiyor",
-    "sema_versiyonu": "21.2",
+    "sema_versiyonu": "21.3",
     "v211_ham_analiz_verisi": None,
     "v212_yedek_takip_modu": False,
+    "v213_kilit_versiyon": 0,
+    "v213_kilit_kalkani_aktif": True,
+    "v213_saf_sonuc": None,
+    "v213_delta_raporu": None,
     "v20_otopilot_aktif_ayar": None,
     "v20_otopilot_raporu": None,
     "v20_otopilot_paketler": None,
@@ -117,7 +121,7 @@ for anahtar, deger in varsayilan_state.items():
     if anahtar not in st.session_state:
         st.session_state[anahtar] = deger
 
-if st.session_state.get("sema_versiyonu") != "21.2":
+if st.session_state.get("sema_versiyonu") != "21.3":
     st.session_state.uretilen_kuponlar = None
     st.session_state.son_uretim_ozeti = None
     st.session_state.son_param_imzasi = None
@@ -140,7 +144,11 @@ if st.session_state.get("sema_versiyonu") != "21.2":
     st.session_state.v21_mac_kilitleri_map = {}
     st.session_state.v211_ham_analiz_verisi = None
     st.session_state.v212_yedek_takip_modu = False
-    st.session_state.sema_versiyonu = "21.2"
+    st.session_state.v213_kilit_versiyon = 0
+    st.session_state.v213_kilit_kalkani_aktif = True
+    st.session_state.v213_saf_sonuc = None
+    st.session_state.v213_delta_raporu = None
+    st.session_state.sema_versiyonu = "21.3"
 
 DESTEKLENEN_LIGLER = {
     203: "🇹🇷 Süper Lig", 204: "🇹🇷 1. Lig", 205: "🇹🇷 Türkiye Kupası",
@@ -291,14 +299,14 @@ V20_VARSAYILAN_OTOPILOT_AYAR = {
 }
 
 with st.sidebar:
-    st.markdown("## 🏆 Spor Toto AI v21.2")
-    st.caption("ULTIMATE OTOPİLOT PRO — Tuzak Kalkanı • 13+/14+ Yoğunlaştırıcı • Tam Yedek")
+    st.markdown("## 🏆 Spor Toto AI v21.3")
+    st.caption("ULTIMATE OTOPİLOT PRO — Kilit Kalkanı • Önce/Sonra Delta • Satır Kayması Koruması")
     st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
     st.download_button(
         label="📄 Kullanım Kılavuzunu İndir (HTML)",
         data=KULLANIM_KILAVUZU_HTML.encode("utf-8"),
-        file_name="Spor_Toto_AI_v21_2_Ultimate_Otopilot_Kilavuzu.html",
+        file_name="Spor_Toto_AI_v21_3_Ultimate_Otopilot_Kilavuzu.html",
         mime="text/html",
         use_container_width=True
     )
@@ -357,7 +365,14 @@ with st.sidebar:
             value=True, key="v21_oto_boost_toggle",
             help="Üretilen kolonlar bütçenin %85'inin altında kalırsa önce şablonu yükseltmeyi dener; hâlâ boş bütçe kalırsa 13+/14+ üst kademe kapsamasını artıran ek kolonlarla bütçeyi verimli kullanır."
         )
-        st.caption("🛡️ Otopilot; bütçe kilidini, katı filtreyi, G0 çekirdeği, 2. geçiş yükselticiyi, halk tuzak korumasını ve ikramiye bandını **otomatik yönetir**.")
+        v213_kilit_kalkani_aktif = st.toggle(
+            "🛡️ Kilit Kalkanı (Riskli Bankoları G0 Çifteye Çevir)",
+            value=bool(st.session_state.get("v213_kilit_kalkani_aktif", True)),
+            key="v213_oto_kilit_kalkan_toggle",
+            help="Model %62 altı veya +12p halk tuzaklı bir maçı elinizle Banko kilitlediğinizde, kuponun tek maçtan patlamasını önlemek için o maçı otomatik olarak G0 Çekirdek (Oto Çifte) korumasına alır."
+        )
+        st.session_state.v213_kilit_kalkani_aktif = bool(v213_kilit_kalkani_aktif)
+        st.caption("🛡️ Otopilot; bütçe kilidini, katı filtreyi, G0 çekirdeği, Kilit Kalkanını, 2./3. geçiş yükselticiyi, halk tuzak korumasını ve ikramiye bandını **otomatik yönetir**.")
 
         # Otopilot aktif ayarını session_state'den bağla (imza tutarlılığı garantisi)
         _oto_cfg = dict(V20_VARSAYILAN_OTOPILOT_AYAR)
@@ -414,6 +429,7 @@ with st.sidebar:
         otopilot_tarz = "🎯 Yüksek İkramiye / Sürpriz (Önerilen)"
         v21_g0_aktif = False
         v21_butce_yukselt = False
+        v213_kilit_kalkani_aktif = False
         butce_dinamik_modu = st.toggle(
             "🎯 Dinamik bütçe şablonu (risk uyarılı bankoya izin verir)",
             value=True, key="v19_dinamik_butce_modu",
@@ -656,7 +672,7 @@ with st.sidebar:
             "Bütçe koruması için gelişmiş ayarlardaki analiz iznini kapatın."
         )
 
-    with st.expander("💾 Oturumu kaydet / geri yükle (v21.2 Tam Yedek)", expanded=False):
+    with st.expander("💾 Oturumu kaydet / geri yükle (v21.3 Tam Yedek)", expanded=False):
         st.markdown("---")
         st.markdown("### 💾 4. Haftalık Bülten & Otopilot Tam Yedeği")
         if st.session_state.analiz_verisi is not None:
@@ -672,7 +688,7 @@ with st.sidebar:
                         _p_copy["garanti"] = _p_copy["garanti"].tolist()
                     _ser_paketler[str(_gk)] = _p_copy
             yedek_paket = {
-                "versiyon": "21.2",
+                "versiyon": "21.3",
                 "kayit_zamani_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 "hedef_butce_tl": float(hedef_butce_tl),
                 "kolon_fiyati": float(kolon_fiyati),
@@ -680,6 +696,7 @@ with st.sidebar:
                 "otopilot_tarz": str(otopilot_tarz),
                 "g0_aktif": bool(v21_g0_aktif),
                 "butce_yukselt_aktif": bool(v21_butce_yukselt),
+                "kilit_kalkani_aktif": bool(v213_kilit_kalkani_aktif),
                 "secilen_15_mac": st.session_state.secilen_15_mac,
                 "secilen_mac_idleri": st.session_state.secilen_mac_idleri,
                 "analiz_verisi": st.session_state.analiz_verisi,
@@ -708,14 +725,14 @@ with st.sidebar:
                     indent=2,
                     default=lambda x: int(x) if isinstance(x, np.integer) else (float(x) if isinstance(x, np.floating) else str(x))
                 ).encode("utf-8"),
-                file_name=f"spor_toto_v21_2_oturum_{datetime.now().strftime('%Y%m%d_%H%M')}.json",
+                file_name=f"spor_toto_v21_3_oturum_{datetime.now().strftime('%Y%m%d_%H%M')}.json",
                 mime="application/json",
                 use_container_width=True
             )
 
         if st.session_state.get('v172_restore_notice'):
             st.info(st.session_state.v172_restore_notice)
-        yuklenen_oturum = st.file_uploader("📂 Kayıtlı Oturumu Yükle (.JSON — v21.2 / v19.0 uyumlu):", type=["json"])
+        yuklenen_oturum = st.file_uploader("📂 Kayıtlı Oturumu Yükle (.JSON — v21.3 / v21.2 / v19.0 uyumlu):", type=["json"])
         if yuklenen_oturum is not None:
             if st.button("♻️ Oturumu Geri Yükle", use_container_width=True):
                 try:
@@ -805,6 +822,11 @@ with st.sidebar:
                                 if _kod in _ter_map:
                                     _kilit_rec[int(_kr["ID"])] = _ter_map[_kod]
                     st.session_state.v21_mac_kilitleri_map = _kilit_rec
+                    st.session_state.v213_kilit_versiyon = int(st.session_state.get("v213_kilit_versiyon", 0)) + 1
+                    if "kilit_kalkani_aktif" in veri_json:
+                        st.session_state.v213_kilit_kalkani_aktif = bool(veri_json["kilit_kalkani_aktif"])
+                    st.session_state.v213_saf_sonuc = None
+                    st.session_state.v213_delta_raporu = None
 
                     # v21.2 Otopilot paketlerini ve oynanan kuponları (canlı takip için) koruyarak geri yükle
                     _rest_pk = None
@@ -1481,6 +1503,7 @@ def tablo_halk_verisi_derle_v191(sirali_df):
 
 V21_KILIT_SECENEKLERI = {
     "🤖 Otopilot": None,
+    "🛡️ G0 Çekirdek (Oto Çifte)": "G0_AUTO",
     "🔒 Banko 1": ["1"],
     "🔒 Banko X": ["X"],
     "🔒 Banko 2": ["2"],
@@ -1491,8 +1514,8 @@ V21_KILIT_SECENEKLERI = {
 }
 
 
-def kilit_haritasi_coz_v21(kilit_map_raw, secilen_maclar):
-    """Kullanıcının kilitlediği maçları {fixture_id: ['1', ...]} biçimine dönüştürür."""
+def kilit_ham_normalize_v213(kilit_map_raw, secilen_maclar):
+    """Seçili 15 maç için etkin kilit etiketlerini {fixture_id: etiket_str} biçiminde döndürür."""
     out = {}
     if not isinstance(kilit_map_raw, dict) or not secilen_maclar:
         return out
@@ -1502,12 +1525,312 @@ def kilit_haritasi_coz_v21(kilit_map_raw, secilen_maclar):
             mid = int(k_id)
         except (ValueError, TypeError):
             continue
+        e_str = str(etiket)
+        if mid in gecerli_idler and e_str in V21_KILIT_SECENEKLERI and V21_KILIT_SECENEKLERI[e_str] is not None:
+            out[mid] = e_str
+    return out
+
+
+def kilit_haritasi_coz_v21(kilit_map_raw, secilen_maclar, veriler=None):
+    """Kullanıcının kilitlediği maçları {fixture_id: ['1', ...]} biçimine dönüştürür."""
+    out = {}
+    if not isinstance(kilit_map_raw, dict) or not secilen_maclar:
+        return out
+    gecerli_idler = {int(m["id"]) for m in secilen_maclar}
+    v_map = {int(v["id"]): v for v in (veriler or []) if isinstance(v, dict) and "id" in v}
+    for k_id, etiket in kilit_map_raw.items():
+        try:
+            mid = int(k_id)
+        except (ValueError, TypeError):
+            continue
         if mid not in gecerli_idler:
             continue
         sec = V21_KILIT_SECENEKLERI.get(str(etiket))
-        if sec:
+        if sec == "G0_AUTO":
+            out[mid] = akilli_cifte_sec(v_map[mid]) if mid in v_map else ["1", "X"]
+        elif sec:
             out[mid] = list(sec)
     return out
+
+
+def kilit_coz_detayli_v213(
+    kilit_map_raw, secilen_maclar, veriler=None, halk_map=None,
+    kilit_kalkani_aktif=False, banko_esik=62.0, tuzak_esik=12.0, hedef_kolon=500
+):
+    """v21.3 Kilit Çözücü + Tuzak & Düşük Olasılık Kilit Kalkanı.
+    - '🛡️ G0 Çekirdek (Oto Çifte)' kilitlerini top-2 çifteye çözer ve zorunlu_g0_ids'e ekler.
+    - Riskli Banko kilitlerini (Model < %62, favori dışı, +12p halk tuzağı, yüksek piyasa sapması veya VERİ YOK) tespit eder.
+    - kilit_kalkani_aktif=True ise riskli banko kilitlerini otomatik olarak G0 Çekirdek (Oto Çifte) korumasına dönüştürür.
+    """
+    norm_map = kilit_ham_normalize_v213(kilit_map_raw, secilen_maclar)
+    v_map = {int(v["id"]): v for v in (veriler or []) if isinstance(v, dict) and "id" in v}
+    sira_map = {int(m["id"]): (i + 1, m.get("karsilasma", f"Maç {i + 1}")) for i, m in enumerate(secilen_maclar or [])}
+
+    kilitli_secimler = {}
+    zorunlu_g0_ids = set()
+    risk_raporu = []
+    kalkan_donusenler = []
+    genel_uyarilar = []
+
+    banko_kilit_say = 0
+    kapali_kilit_say = 0
+
+    for mid, etiket in norm_map.items():
+        sira_no, mac_ad = sira_map.get(mid, (0, str(mid)))
+        sec_ham = V21_KILIT_SECENEKLERI.get(etiket)
+        v_row = v_map.get(mid)
+        h_row = (halk_map or {}).get(mid)
+
+        if sec_ham == "G0_AUTO":
+            sec_coz = akilli_cifte_sec(v_row) if v_row is not None else ["1", "X"]
+            kilitli_secimler[mid] = list(sec_coz)
+            zorunlu_g0_ids.add(mid)
+            continue
+
+        sec_coz = list(sec_ham)
+        if len(sec_coz) == 3:
+            kapali_kilit_say += 1
+            kilitli_secimler[mid] = sec_coz
+            continue
+        if len(sec_coz) == 2:
+            kilitli_secimler[mid] = sec_coz
+            continue
+
+        # Tek işaret (Banko) kilidi risk denetimi
+        banko_kilit_say += 1
+        nedenler = []
+        sec_harf = sec_coz[0]
+        p_sec = None
+        fav_harf = None
+        tuzak_fark = 0.0
+        if v_row is not None:
+            kademe = _mac_kademe_sirala_v212(v_row)
+            fav_harf = kademe[0]
+            p_sec = float(v_row[sec_harf])
+            kaynak_s = str(v_row.get("kaynak", ""))
+            if not kaynak_s or "VERİ YOK" in kaynak_s or "varsayım" in kaynak_s.lower():
+                nedenler.append("Güvenilir piyasa/oran verisi yok")
+            if p_sec < float(banko_esik):
+                nedenler.append(f"Model olasılığı düşük (%{p_sec:.0f} < %{banko_esik:.0f})")
+            if sec_harf != fav_harf:
+                nedenler.append(f"Model favorisi değil (favori: {fav_harf} %{v_row[fav_harf]})")
+            if float(v_row.get("piyasa_std", 0.0) or 0.0) >= 2.5:
+                nedenler.append(f"Yüksek piyasa kararsızlığı (±{float(v_row.get('piyasa_std', 0.0)):.1f})")
+            t_inf = tuzak_tespit_et_v191(v_row, h_row, gap_esik=tuzak_esik)
+            if t_inf and t_inf["halk_tercihi"] == sec_harf and t_inf["kritik_tuzak"]:
+                tuzak_fark = float(t_inf["fark_puan"])
+                nedenler.append(f"Kritik halk tuzağı (Halk %{t_inf['halk_yuzde']:.0f} vs Model %{t_inf['model_yuzde']:.0f}, +{tuzak_fark:.0f}p)")
+
+        if nedenler:
+            oto_cifte = akilli_cifte_sec(v_row) if v_row is not None else [sec_harf, "X" if sec_harf != "X" else "1"]
+            if sec_harf not in oto_cifte:
+                oto_cifte = [sec_harf, oto_cifte[0]]
+            risk_raporu.append({
+                "id": mid,
+                "sira": sira_no,
+                "mac": mac_ad,
+                "kilit": etiket,
+                "model_yuzde": p_sec,
+                "tuzak_fark": tuzak_fark,
+                "nedenler": nedenler,
+                "oneri": f"🛡️ G0 Çekirdek ({'-'.join(oto_cifte)})"
+            })
+            if kilit_kalkani_aktif:
+                kilitli_secimler[mid] = list(oto_cifte)
+                zorunlu_g0_ids.add(mid)
+                kalkan_donusenler.append(
+                    f"#{sira_no} {mac_ad}: {etiket} → 🛡️ G0 Çekirdek ({'-'.join(oto_cifte)}) [{'; '.join(nedenler[:2])}]"
+                )
+            else:
+                kilitli_secimler[mid] = sec_coz
+        else:
+            kilitli_secimler[mid] = sec_coz
+
+    if banko_kilit_say >= 4 and not kilit_kalkani_aktif:
+        genel_uyarilar.append(
+            f"⚠️ {banko_kilit_say} adet katı Banko kilitlediniz. 4+ katı bankonun tamamının aynı hafta gelme ihtimali çok düşüktür; en az 2 tanesini '🛡️ G0 Çekirdek (Oto Çifte)' yapmanız önerilir."
+        )
+    if kapali_kilit_say >= 4 and int(hedef_kolon or 0) <= 150:
+        genel_uyarilar.append(
+            f"⚠️ Küçük bütçede ({hedef_kolon} kolon) {kapali_kilit_say} maçı Kapalı (1-X-2) kilitlemek, Otopilotun kalan maçları riskli bankolara sıkıştırmasına yol açabilir."
+        )
+
+    return {
+        "kilitli_secimler": kilitli_secimler,
+        "zorunlu_g0_ids": zorunlu_g0_ids,
+        "risk_raporu": risk_raporu,
+        "kalkan_donusenler": kalkan_donusenler,
+        "genel_uyarilar": genel_uyarilar,
+        "norm_map": norm_map,
+    }
+
+
+def satir_kaymasi_denetle_v213(secilen_maclar, veriler=None, halk_tuples=None, iddaa_listesi=None):
+    """Yapıştırılan 15 satırlık Halk Yüzdesi veya İddaa Oranının seçili 15 maçla satır kayması olup olmadığını denetler."""
+    v_map = {int(v["id"]): v for v in (veriler or []) if isinstance(v, dict) and "id" in v}
+    satirlar = []
+    ters_maclar = []
+
+    if halk_tuples is not None and len(halk_tuples) == 15 and len(secilen_maclar or []) == 15:
+        keys = ("1", "X", "2")
+        for i, (m, ht) in enumerate(zip(secilen_maclar, halk_tuples), 1):
+            v = v_map.get(int(m["id"]))
+            h_arr = np.array([float(ht[0]), float(ht[1]), float(ht[2])], dtype=float)
+            h_fav = int(np.argmax(h_arr))
+            model_str = "— (Otopilotta çekilir)"
+            durum = "✅ Hazır"
+            if v is not None:
+                m_arr = np.array([float(v["1"]), float(v["X"]), float(v["2"])], dtype=float)
+                m_fav = int(np.argmax(m_arr))
+                model_str = f"%{int(v['1'])} / %{int(v['X'])} / %{int(v['2'])}"
+                max_fark = float(np.max(np.abs(h_arr - m_arr)))
+                t_gap = float(h_arr[h_fav] - m_arr[h_fav])
+                if (m_arr[m_fav] >= 52.0 and h_arr[h_fav] >= 48.0 and m_fav != h_fav) or max_fark >= 30.0:
+                    ters_maclar.append(f"#{i} {m['karsilasma']} (Model {keys[m_fav]} %{m_arr[m_fav]:.0f} ↔ Halk {keys[h_fav]} %{h_arr[h_fav]:.0f})")
+                    durum = f"🚨 TERS/KAYMA? ({keys[h_fav]} %{h_arr[h_fav]:.0f})"
+                elif t_gap >= 12.0:
+                    durum = f"🚨 Tuzak ({keys[h_fav]} +{t_gap:.0f}p)"
+                elif t_gap >= 8.0:
+                    durum = f"⚠️ Şişkin ({keys[h_fav]} +{t_gap:.0f}p)"
+                else:
+                    durum = "✅ Uyumlu"
+            satirlar.append({
+                "No": i,
+                "Bülten Maçı": m["karsilasma"],
+                "Halk (1 / X / 2)": f"%{ht[0]:g} / %{ht[1]:g} / %{ht[2]:g}",
+                "Model (1 / X / 2)": model_str,
+                "Kontrol": durum,
+            })
+
+    elif iddaa_listesi is not None and len(iddaa_listesi) == 15 and len(secilen_maclar or []) == 15:
+        for i, (m, item) in enumerate(zip(secilen_maclar, iddaa_listesi), 1):
+            v = v_map.get(int(m["id"]))
+            if item is None:
+                satirlar.append({
+                    "No": i,
+                    "Bülten Maçı": m["karsilasma"],
+                    "İddaa Oran": "— (Atlandı)",
+                    "Zımni %": "—",
+                    "API Model %": f"%{int(v['1'])} / %{int(v['X'])} / %{int(v['2'])}" if v is not None else "—",
+                    "Kontrol": "⏭️ Atlandı",
+                })
+                continue
+            o1, ox, o2 = item["odds"]
+            i1, ix, i2 = item["probs"]
+            api_str = "— (Otopilotta çekilir)"
+            durum = "✅ Okundu"
+            if v is not None:
+                api_str = f"%{int(v['1'])} / %{int(v['X'])} / %{int(v['2'])}"
+                kaynak_s = str(v.get("kaynak", ""))
+                eksik_mi = (not kaynak_s) or ("VERİ YOK" in kaynak_s) or (int(v.get("buro_sayisi", 0) or 0) == 0)
+                if eksik_mi:
+                    durum = "🆕 Eksik Doldurulacak"
+                else:
+                    fark = max(abs(i1 - float(v["1"])), abs(ix - float(v["X"])), abs(i2 - float(v["2"])))
+                    if fark >= 22.0:
+                        ters_maclar.append(f"#{i} {m['karsilasma']} (API %{int(v['1'])}/{int(v['X'])}/{int(v['2'])} ↔ İddaa %{i1}/{ix}/{i2})")
+                        durum = f"🚨 BÜYÜK FARK ({fark:.0f}p — Kayma?)"
+                    elif fark >= 12.0:
+                        durum = f"⚠️ Fark ({fark:.0f}p)"
+                    else:
+                        durum = "✅ Uyumlu"
+            satirlar.append({
+                "No": i,
+                "Bülten Maçı": m["karsilasma"],
+                "İddaa Oran": f"{o1:.2f} / {ox:.2f} / {o2:.2f}",
+                "Zımni %": f"%{i1} / %{ix} / %{i2}",
+                "API Model %": api_str,
+                "Kontrol": durum,
+            })
+
+    return {
+        "satirlar": satirlar,
+        "ters_maclar": ters_maclar,
+        "kayma_riski": len(ters_maclar) >= 2,
+    }
+
+
+def v213_delta_karsilastir(kilitli_sonuc, saf_sonuc, secili_garanti=None):
+    """Kullanıcı kilitli Otopilot ile Saf Otopilot (0 Kilit) sonuçlarını kıyaslar."""
+    if not isinstance(kilitli_sonuc, dict) or not isinstance(saf_sonuc, dict):
+        return None
+    kp_dict = kilitli_sonuc.get("paketler") or {}
+    sp_dict = saf_sonuc.get("paketler") or {}
+    if not kp_dict or not sp_dict:
+        return None
+
+    g_k = int(secili_garanti) if (secili_garanti in kp_dict) else int(kilitli_sonuc["onerilen_garanti"])
+    g_s = g_k if (g_k in sp_dict) else int(saf_sonuc["onerilen_garanti"])
+    kp = kp_dict[g_k]
+    sp = sp_dict[g_s]
+
+    d_risk = round(float(kp["efektif_cekirdek_riski"]) - float(sp["efektif_cekirdek_riski"]), 1)
+    d_13 = round(float(kp["ideal_13p"]) - float(sp["ideal_13p"]), 1)
+    d_14 = round(float(kp["ideal_14p"]) - float(sp["ideal_14p"]), 2)
+    d_e15 = round(float(kp["hedef_evren_15"]) - float(sp["hedef_evren_15"]), 2)
+    d_skor = round(float(kp["puan_oto"]) - float(sp["puan_oto"]), 1)
+    d_kapali = int(kp["kapali_say"]) - int(sp["kapali_say"])
+    d_banko = int(kp["banko_say"]) - int(sp["banko_say"])
+
+    zararli = bool(
+        (not kp["hedef_tam"] and sp["hedef_tam"])
+        or (d_skor <= -10.0)
+        or (d_risk >= 6.0 and d_13 <= 0.5)
+        or (d_13 <= -2.5 and d_14 <= 0.0)
+    )
+    faydali = bool(
+        (not zararli)
+        and (d_skor >= 8.0 or (d_risk <= -4.0 and d_13 >= 0.0) or d_13 >= 1.5)
+    )
+
+    tablo = [
+        {
+            "Metrik": "Şablon (B-G0-Ç-K)",
+            "Saf Otopilot (0 Kilit)": f"{sp['sablon_str']} ({g_s}G)",
+            "Benim Kilitlerim": f"{kp['sablon_str']} ({g_k}G)",
+            "Etki (Δ)": f"Banko {d_banko:+d} | Kapalı {d_kapali:+d}",
+        },
+        {
+            "Metrik": "Kapsama / Kolon",
+            "Saf Otopilot (0 Kilit)": f"%{sp['kapsama_yuzde']:.1f} ({sp['kolon_say']:,}K)",
+            "Benim Kilitlerim": f"%{kp['kapsama_yuzde']:.1f} ({kp['kolon_say']:,}K)",
+            "Etki (Δ)": "✅ Tam" if kp["hedef_tam"] else "⚠️ Kapsama Düştü",
+        },
+        {
+            "Metrik": "Efektif Çekirdek Riski (Düşük iyi)",
+            "Saf Otopilot (0 Kilit)": f"%{sp['efektif_cekirdek_riski']:.1f}",
+            "Benim Kilitlerim": f"%{kp['efektif_cekirdek_riski']:.1f}",
+            "Etki (Δ)": f"{d_risk:+.1f}p {'🚨 Risk Arttı' if d_risk >= 5.0 else ('✅ Risk Düştü' if d_risk <= -3.0 else '⚖️ Benzer')}",
+        },
+        {
+            "Metrik": "Hedef Evren 15 İhtimali",
+            "Saf Otopilot (0 Kilit)": f"%{sp['hedef_evren_15']:.2f}",
+            "Benim Kilitlerim": f"%{kp['hedef_evren_15']:.2f}",
+            "Etki (Δ)": f"{d_e15:+.2f}p",
+        },
+        {
+            "Metrik": "İdeal Haftada 13+ / 14+",
+            "Saf Otopilot (0 Kilit)": f"%{sp['ideal_13p']:.1f} / %{sp['ideal_14p']:.2f}",
+            "Benim Kilitlerim": f"%{kp['ideal_13p']:.1f} / %{kp['ideal_14p']:.2f}",
+            "Etki (Δ)": f"13+: {d_13:+.1f}p | 14+: {d_14:+.2f}p",
+        },
+        {
+            "Metrik": "Otopilot Toplam Skoru",
+            "Saf Otopilot (0 Kilit)": f"{sp['puan_oto']:.1f}",
+            "Benim Kilitlerim": f"{kp['puan_oto']:.1f}",
+            "Etki (Δ)": f"{d_skor:+.1f}",
+        },
+    ]
+
+    return {
+        "g_k": g_k, "g_s": g_s,
+        "d_risk": d_risk, "d_13": d_13, "d_14": d_14, "d_e15": d_e15,
+        "d_skor": d_skor, "d_kapali": d_kapali, "d_banko": d_banko,
+        "zararli": zararli, "faydali": faydali,
+        "saf_risk": float(sp["efektif_cekirdek_riski"]),
+        "kilitli_risk": float(kp["efektif_cekirdek_riski"]),
+        "tablo": tablo,
+    }
 
 
 def iddaa_oran_metni_coz_v21(metin):
@@ -3133,7 +3456,7 @@ def _cekirdek_hata_riski_hesapla_v211(veriler, sablon, g0_idx_list=None, g0_max_
 
 def v20_otopilot_calistir(
     veriler, hedef_kolon, tarz, halk_map=None, halk_ctx=None, kolon_fiyati=10.0,
-    kilitli_secimler=None, g0_aktif=True, butce_yukselt_aktif=True
+    kilitli_secimler=None, g0_aktif=True, butce_yukselt_aktif=True, zorunlu_g0_ids=None
 ):
     """v21.0 Ultimate 3'lü Otopilot:
     - 14 / 13 / 12 Garanti sistemlerinin üçünü birden hazırlar.
@@ -3149,6 +3472,8 @@ def v20_otopilot_calistir(
 
     kilit_dict = dict(kilitli_secimler or {})
     kilitli_idx_set = {i for i, v in enumerate(veriler) if int(v["id"]) in kilit_dict}
+    zorunlu_g0_id_set = {int(x) for x in (zorunlu_g0_ids or [])}
+    zorunlu_g0_idx = sorted(i for i, v in enumerate(veriler) if int(v["id"]) in zorunlu_g0_id_set)
     teshis = v20_bulten_teshis(veriler, halk_map=halk_map)
     halk_tam = bool(halk_ctx and halk_ctx.get("ok"))
     pub_arr = (
@@ -3197,24 +3522,25 @@ def v20_otopilot_calistir(
         return df_c, sablon_c, s_ver_c, g0_list, g1_idx, g2_idx, g1_ar, g2_ar
 
     def _g0_uygula_oto_durum(oto_durum, hedef_g0_say=4, raw_limit=240000):
-        """Kilitsiz bankoları çifteye açıp G0 (Maks 1 Hata) çekirdeğine dönüştürür (raw <= raw_limit korunur)."""
+        """Kilitsiz bankoları ve kullanıcı G0 kilitlerini birleştirip G0 (Maks 1 Hata) çekirdeğine dönüştürür."""
         durum = list(oto_durum)
+        g0_secilen = [i for i in zorunlu_g0_idx if durum[i] == 2]
         mevcut_raw = math.prod(durum)
+        hedef_say = max(int(hedef_g0_say), len(g0_secilen))
         banko_adaylar = [
             i for i, k in enumerate(durum)
-            if k == 1 and i not in kilitli_idx_set
+            if k == 1 and i not in kilitli_idx_set and i not in g0_secilen
         ]
         # En riskli / en düşük favori oranlı bankolardan başla (en çok koruma ihtiyacı olanlar)
         banko_adaylar.sort(key=lambda i: max(veriler[i]["1"], veriler[i]["X"], veriler[i]["2"]))
-        g0_secilen = []
         for idx_b in banko_adaylar:
-            if len(g0_secilen) >= int(hedef_g0_say):
+            if len(g0_secilen) >= hedef_say:
                 break
             if mevcut_raw * 2 <= raw_limit:
                 durum[idx_b] = 2
                 mevcut_raw *= 2
                 g0_secilen.append(idx_b)
-        # Eğer çok az banko açıldıysa, çekirdek gücü için en yüksek favorili kilitsiz çifteleri de G0'a ekle (en az 3 maçlık anlamlı çekirdek)
+        # Eğer çok az maç G0'daysa, çekirdek gücü için en yüksek favorili kilitsiz çifteleri de G0'a ekle
         if 1 <= len(g0_secilen) < 3:
             cifte_adaylar = [
                 i for i, k in enumerate(durum)
@@ -3224,9 +3550,11 @@ def v20_otopilot_calistir(
             for idx_c in cifte_adaylar:
                 if len(g0_secilen) >= 4:
                     break
-                if max(veriler[idx_c]["1"], veriler[idx_c]["X"], veriler[idx_c]["2"]) >= 50:
+                if max(veriler[idx_c]["1"], veriler[idx_c]["X"], veriler[idx_c]["2"]) >= 48 or len(g0_secilen) < 2:
                     g0_secilen.append(idx_c)
         if len(g0_secilen) < 2:
+            if zorunlu_g0_idx:
+                return durum, sorted(g0_secilen)
             return list(oto_durum), []
         return durum, sorted(g0_secilen)
 
@@ -3309,8 +3637,12 @@ def v20_otopilot_calistir(
                     kilitli_secimler=kilit_dict
                 )
                 g0_dar = []
-                if aday.get("g0_modu"):
-                    oto_dar, g0_dar = _g0_uygula_oto_durum(oto_dar, hedef_g0_say=aday.get("g0_hedef_say", 4), raw_limit=230000)
+                if aday.get("g0_modu") or zorunlu_g0_idx:
+                    oto_dar, g0_dar = _g0_uygula_oto_durum(
+                        oto_dar,
+                        hedef_g0_say=aday.get("g0_hedef_say", 4) if aday.get("g0_modu") else max(2, len(zorunlu_g0_idx)),
+                        raw_limit=230000
+                    )
                 if tuple(oto_dar) == tuple(oto_durum) and g0_dar == g0_list:
                     continue
                 res_d = _tek_aday_hesapla(oto_dar, gar_d, aday, g0_idx_list=g0_dar, allow_scale_down=False)
@@ -3610,7 +3942,7 @@ def v20_otopilot_calistir(
                     etiket_b = f"#{c_i + 1} (Çifte→Kapalı)"
                 else:
                     # Öncelik C: Boşta ciddi bütçe kaldıysa en riskli kilitsiz G0 çiftesini tam kapalıya çıkar
-                    g0_aday = [i for i in g0_cur if durum[i] == 2 and i not in kilitli_idx_set]
+                    g0_aday = [i for i in g0_cur if durum[i] == 2 and i not in kilitli_idx_set and i not in zorunlu_g0_idx]
                     g0_aday.sort(
                         key=lambda i: _mac_surpriz_potansiyeli_v191(veriler[i], (halk_map or {}).get(int(veriler[i]["id"])))[0],
                         reverse=True
@@ -3620,7 +3952,7 @@ def v20_otopilot_calistir(
                         yeni_durum = list(durum)
                         yeni_durum[g_i] = 3
                         yeni_g0 = [x for x in g0_cur if x != g_i]
-                        if len(yeni_g0) < 2:
+                        if len(yeni_g0) < 2 and not zorunlu_g0_idx:
                             yeni_g0 = []
                         etiket_b = f"#{g_i + 1} (G0 Çifte→Kapalı)"
 
@@ -3669,6 +4001,10 @@ def v20_otopilot_calistir(
                 )
                 if not g0_idx_list:
                     continue
+            elif zorunlu_g0_idx:
+                oto_durum, g0_idx_list = _g0_uygula_oto_durum(
+                    oto_durum, hedef_g0_say=max(2, len(zorunlu_g0_idx)), raw_limit=240000
+                )
             s_res = _tek_aday_hesapla(oto_durum, g_tier, aday, g0_idx_list=g0_idx_list, allow_scale_down=True)
             if s_res is not None:
                 tier_sonuclar.append(s_res)
@@ -5215,7 +5551,7 @@ def v18_zip_kontrol(zip_bytes, skip_recount=False):
             'txt_sha256':m['txt_sha256'],'matches':len(m['matches']),
             'analyzed_at':report.get('checked_at_utc')}
 
-st.markdown("### 🏆 Spor Toto AI Pro v21.2 — Ultimate Otopilot Pro (Tuzak Kalkanı • 13+/14+ Yoğunlaştırıcı • Tam Yedek)" if otopilot_modu else "### 🏆 Spor Toto AI Pro v21.2 — Uzman Modu")
+st.markdown("### 🏆 Spor Toto AI Pro v21.3 — Ultimate Otopilot Pro (Kilit Kalkanı • Delta Raporu • Satır Kayması Korumalı)" if otopilot_modu else "### 🏆 Spor Toto AI Pro v21.3 — Uzman Modu")
 _secili = len(st.session_state.secilen_15_mac)
 _analiz_var = st.session_state.analiz_verisi is not None
 _kolon_var = st.session_state.uretilen_kuponlar is not None and len(st.session_state.uretilen_kuponlar) > 0
@@ -5424,6 +5760,9 @@ with tab_uretim:
                     st.session_state.v20_otopilot_raporu = None
                     st.session_state.v20_otopilot_secili_garanti = None
                     st.session_state.v21_mac_kilitleri_map = {}
+                    st.session_state.v213_kilit_versiyon = int(st.session_state.get("v213_kilit_versiyon", 0)) + 1
+                    st.session_state.v213_saf_sonuc = None
+                    st.session_state.v213_delta_raporu = None
                     st.session_state.v211_ham_analiz_verisi = None
                     st.rerun()
 
@@ -5550,12 +5889,26 @@ with tab_uretim:
                 if m.get("durum") and str(m.get("durum")).upper() not in ("NS", "TBD")
             ]
 
-            # --- ADIM 2: İSTEĞE BAĞLI HALK YÜZDESİ, İDDAA ORANI VE KİLİTLİ MAÇLAR ---
-            with st.expander("2️⃣ ADIM 2 (İsteğe Bağlı): Halk Yüzdesi • İddaa Oran Yedeği • Kilitli Maçlarım", expanded=False):
+            # --- ADIM 2: İSTEĞE BAĞLI HALK YÜZDESİ, İDDAA ORANI VE AKILLI KİLİTLİ MAÇLAR (v21.3) ---
+            _sec_ids_adim2 = [int(m["id"]) for m in st.session_state.secilen_15_mac] if len(st.session_state.secilen_15_mac) == 15 else []
+            _veriler_onizleme = (
+                st.session_state.analiz_verisi
+                if (
+                    len(_sec_ids_adim2) == 15
+                    and isinstance(st.session_state.analiz_verisi, list)
+                    and len(st.session_state.analiz_verisi) == 15
+                    and [int(v["id"]) for v in st.session_state.analiz_verisi] == _sec_ids_adim2
+                )
+                else None
+            )
+            _halk_onizleme_tuples = None
+            _halk_onizleme_map = {}
+
+            with st.expander("2️⃣ ADIM 2 (İsteğe Bağlı): Halk Yüzdesi • İddaa Oran Yedeği • 🛡️ Akıllı Kilitli Maçlarım", expanded=False):
                 _t2_halk, _t2_iddaa, _t2_kilit = st.tabs([
-                    "👥 Halk Yüzdeleri (Anti-Public)",
-                    "📊 İddaa 1-X-2 Oranı (Yedek)",
-                    "🔒 Kilitli Maçlarım"
+                    "👥 Halk Yüzdeleri (Satır Korumalı)",
+                    "📊 İddaa 1-X-2 Oranı (Satır Korumalı)",
+                    "🛡️ Akıllı Kilitli Maçlarım"
                 ])
                 with _t2_halk:
                     st.caption("Zorunlu değildir. Varsa 15 satırlık Nesine/İddaa halk yüzdelerini yapıştırın (`68 19 13` veya `1. 68% - 19% - 13%`). 15/15 girilirse Otopilot **Anti-Public ve Tuzak Korumasını otomatik devreye alır**.")
@@ -5567,8 +5920,28 @@ with tab_uretim:
                     )
                     if _oto_halk_girdi.strip():
                         try:
-                            _oto_coz = halk_metni_coz_v191(_oto_halk_girdi)
-                            st.success(f"✅ {len(_oto_coz)}/15 maçın halk yüzdesi geçerli! Anti-Public ve Tuzak Koruması otomatik açılacak.")
+                            _halk_onizleme_tuples = halk_metni_coz_v191(_oto_halk_girdi)
+                            st.success(f"✅ {len(_halk_onizleme_tuples)}/15 maçın halk yüzdesi geçerli! Anti-Public ve Tuzak Koruması otomatik açılacak.")
+                            if len(st.session_state.secilen_15_mac) == 15:
+                                for _hi_p, (_hm_p, _ht_p) in enumerate(zip(st.session_state.secilen_15_mac, _halk_onizleme_tuples)):
+                                    _h_sum = max(1e-6, float(_ht_p[0] + _ht_p[1] + _ht_p[2]))
+                                    _halk_onizleme_map[int(_hm_p["id"])] = {
+                                        "q": [_ht_p[0] / _h_sum, _ht_p[1] / _h_sum, _ht_p[2] / _h_sum],
+                                        "h1": _ht_p[0], "hx": _ht_p[1], "h2": _ht_p[2],
+                                    }
+                                _halk_kayma = satir_kaymasi_denetle_v213(
+                                    st.session_state.secilen_15_mac,
+                                    veriler=_veriler_onizleme,
+                                    halk_tuples=_halk_onizleme_tuples
+                                )
+                                if _halk_kayma["kayma_riski"]:
+                                    st.error(
+                                        "🚨 **OLASI SATIR KAYMASI ALARMI!** Yapıştırdığınız halk yüzdelerinde birden fazla maçta "
+                                        "Model ile Halk favorisi tamamen ters düşüyor (1 satır kayma olabilir). Lütfen aşağıdaki eşleştirmeyi kontrol edin:\n"
+                                        + "\n".join(f"- {x}" for x in _halk_kayma["ters_maclar"][:5])
+                                    )
+                                with st.expander("🔍 Satır–Maç Eşleştirme Önizlemesi (1–15 Sıra Kontrolü)", expanded=_halk_kayma["kayma_riski"]):
+                                    st.dataframe(pd.DataFrame(_halk_kayma["satirlar"]), hide_index=True, use_container_width=True, height=340)
                         except Exception as _ohe:
                             st.error(f"⚠️ Halk yüzdesi biçimi hatalı (düzeltmezseniz yoksayılır): {_ohe}")
                     else:
@@ -5586,6 +5959,8 @@ with tab_uretim:
                         key="v21_iddaa_oran_mod",
                         horizontal=False
                     )
+                    if "esas al" in str(_iddaa_mod_sec):
+                        st.warning("⚠️ **Keskinlik Uyarısı:** Tüm maçlarda yalnızca İddaa oranını esas almak, API-Football'daki 10'a kadar keskin Avrupa bürosunun medyanını devre dışı bırakır. Çoğu hafta **'Yalnızca eksik maçları doldur'** veya **'%50-%50 harmanla'** daha tutarlıdır.")
                     _oto_iddaa_girdi = st.text_area(
                         "15 Satır İddaa 1-X-2 Oranı (örn. 1.45 3.60 4.80 veya -):",
                         key="v21_iddaa_oran_raw",
@@ -5594,27 +5969,103 @@ with tab_uretim:
                     )
                     if _oto_iddaa_girdi.strip():
                         try:
-                            _, _dolu_id = iddaa_oran_metni_coz_v21(_oto_iddaa_girdi)
+                            _id_coz_prev, _dolu_id = iddaa_oran_metni_coz_v21(_oto_iddaa_girdi)
                             st.success(f"✅ {_dolu_id}/15 maç için geçerli İddaa oranı okundu! Otopilot çalıştığında marj arındırılarak uygulanacak.")
+                            if len(st.session_state.secilen_15_mac) == 15:
+                                _id_kayma = satir_kaymasi_denetle_v213(
+                                    st.session_state.secilen_15_mac,
+                                    veriler=_veriler_onizleme,
+                                    iddaa_listesi=_id_coz_prev
+                                )
+                                if _id_kayma["kayma_riski"]:
+                                    st.error(
+                                        "🚨 **OLASI SATIR KAYMASI ALARMI!** Yapıştırdığınız İddaa oranları ile Avrupa API oranları arasında "
+                                        "birden fazla maçta 22+ puan fark var. Satır sırasını aşağıdaki tablodan kontrol edin:\n"
+                                        + "\n".join(f"- {x}" for x in _id_kayma["ters_maclar"][:5])
+                                    )
+                                with st.expander("🔍 Satır–Maç İddaa Oran Önizlemesi (1–15 Sıra Kontrolü)", expanded=_id_kayma["kayma_riski"]):
+                                    st.dataframe(pd.DataFrame(_id_kayma["satirlar"]), hide_index=True, use_container_width=True, height=340)
                         except Exception as _iexc:
                             st.error(f"⚠️ İddaa oranı biçimi hatalı (düzeltmezseniz yoksayılır): {_iexc}")
                     else:
                         st.info("ℹ️ Boş bırakıldı — Yalnızca API-Football piyasa/tahmin verisi kullanılır.")
 
                 with _t2_kilit:
-                    st.caption("Belirli maçları kesin Banko, Çifte veya Kapalı kilitleyin; kalan maçları Otopilot bütçenize göre kendi optimize etsin.")
+                    st.caption("Kör kilitlemeye son! Önce oranları görüp **🛡️ G0 Çekirdek (Oto Çifte)** veya **🛡️ Kapalı (1-X-2)** kullanın; riskli maçlara katı Banko kilitlemekten kaçının.")
                     if len(st.session_state.secilen_15_mac) == 15:
-                        _mevcut_k_map = dict(st.session_state.get("v21_mac_kilitleri_map") or {})
-                        _kilit_df_baz = pd.DataFrame([
-                            {
+                        if _veriler_onizleme is None:
+                            _kc_info, _kc_btn = st.columns([2.6, 1.4], vertical_alignment="center")
+                            with _kc_info:
+                                st.info("💡 Kilit vermeden önce her maçın Model %, Tuzak ve Öneri sütunlarını görmek için sağdaki butona basın.")
+                            with _kc_btn:
+                                if st.button(
+                                    "📊 Oranları Getir (Tabloyu Canlandır)",
+                                    key="v213_kilit_oran_getir_btn",
+                                    disabled=(not api_key),
+                                    use_container_width=True
+                                ):
+                                    with st.spinner("15 maçın oran ve tahmin verileri getiriliyor..."):
+                                        try:
+                                            _taze_k = hibrit_tahminleri_al(st.session_state.secilen_15_mac, api_key)
+                                            st.session_state.secilen_mac_idleri = list(_sec_ids_adim2)
+                                            st.session_state.v211_ham_analiz_verisi = [dict(v) for v in _taze_k]
+                                            st.session_state.analiz_verisi = [dict(v) for v in _taze_k]
+                                            st.session_state.v171_api_proof = None
+                                            st.toast("✅ 15 maçın oranları kilit ekranına yüklendi!")
+                                            st.rerun()
+                                        except Exception as _ke_fetch:
+                                            st.error(f"Oranlar alınamadı: {_ke_fetch}")
+
+                        _v_map_k = {int(v["id"]): v for v in (_veriler_onizleme or [])}
+                        _mevcut_k_map = kilit_ham_normalize_v213(
+                            st.session_state.get("v21_mac_kilitleri_map") or {},
+                            st.session_state.secilen_15_mac
+                        )
+                        _kilit_satirlar = []
+                        for i, m in enumerate(st.session_state.secilen_15_mac):
+                            _mid_k = int(m["id"])
+                            _vr_k = _v_map_k.get(_mid_k)
+                            _hr_k = _halk_onizleme_map.get(_mid_k)
+                            if _vr_k is not None:
+                                _m_str_k = f"%{int(_vr_k['1'])} / %{int(_vr_k['X'])} / %{int(_vr_k['2'])}"
+                                _fav_h = _mac_kademe_sirala_v212(_vr_k)[0]
+                                _fav_p = float(_vr_k[_fav_h])
+                                _ti_k = tuzak_tespit_et_v191(_vr_k, _hr_k, gap_esik=12.0)
+                                if _ti_k and _ti_k["kritik_tuzak"]:
+                                    _ht_str_k = f"🚨 {_ti_k['halk_tercihi']} (+{_ti_k['fark_puan']:.0f}p)"
+                                    _oneri_k = "🚨 Banko Yasak → Kapalı/Çifte"
+                                elif _ti_k and _ti_k["uyari_tuzak"]:
+                                    _ht_str_k = f"⚠️ {_ti_k['halk_tercihi']} (+{_ti_k['fark_puan']:.0f}p)"
+                                    _oneri_k = "🛡️ G0 Çekirdek / Çifte"
+                                else:
+                                    _ht_str_k = f"Normal (%{_hr_k['h1']:g}/%{ _hr_k['hx']:g}/%{_hr_k['h2']:g})" if _hr_k else "—"
+                                    if _fav_p >= 66.0 and float(_vr_k.get("piyasa_std", 0.0) or 0.0) < 2.5:
+                                        _oneri_k = f"🛡️ G0 Çekirdek / Banko {_fav_h}"
+                                    elif _fav_p >= 54.0:
+                                        _oneri_k = "🛡️ G0 Çekirdek (Oto Çifte)"
+                                    else:
+                                        _oneri_k = "✌️ Çifte veya 🛡️ Kapalı"
+                            else:
+                                _m_str_k = "— (Oran yok)"
+                                _ht_str_k = f"%{_hr_k['h1']:g}/%{_hr_k['hx']:g}/%{_hr_k['h2']:g}" if _hr_k else "—"
+                                _oneri_k = "🤖 Otopilota Bırak"
+                            _kilit_satirlar.append({
                                 "No": i + 1,
-                                "ID": int(m["id"]),
+                                "ID": _mid_k,
                                 "Karşılaşma": m["karsilasma"],
-                                "Kilit": _mevcut_k_map.get(int(m["id"]), "🤖 Otopilot"),
-                            }
-                            for i, m in enumerate(st.session_state.secilen_15_mac)
-                        ])
-                        _kilit_key = "v21_kilit_editor_" + hashlib.md5(str([int(m["id"]) for m in st.session_state.secilen_15_mac]).encode()).hexdigest()[:8]
+                                "Model (1/X/2)": _m_str_k,
+                                "Halk / Tuzak": _ht_str_k,
+                                "Öneri": _oneri_k,
+                                "Kilit": _mevcut_k_map.get(_mid_k, "🤖 Otopilot"),
+                            })
+
+                        _kilit_df_baz = pd.DataFrame(_kilit_satirlar)
+                        _kilit_key = (
+                            "v213_kilit_editor_"
+                            + str(int(st.session_state.get("v213_kilit_versiyon", 0)))
+                            + "_"
+                            + hashlib.md5(str(_sec_ids_adim2).encode()).hexdigest()[:8]
+                        )
                         _kilit_edit = st.data_editor(
                             _kilit_df_baz,
                             key=_kilit_key,
@@ -5622,6 +6073,9 @@ with tab_uretim:
                                 "ID": None,
                                 "No": st.column_config.NumberColumn("No", width="small"),
                                 "Karşılaşma": st.column_config.TextColumn("Karşılaşma", width="medium"),
+                                "Model (1/X/2)": st.column_config.TextColumn("Model (1/X/2)", width="small"),
+                                "Halk / Tuzak": st.column_config.TextColumn("Halk / Tuzak", width="small"),
+                                "Öneri": st.column_config.TextColumn("Sistem Önerisi", width="medium"),
                                 "Kilit": st.column_config.SelectboxColumn(
                                     "Kilit Tercihi",
                                     options=list(V21_KILIT_SECENEKLERI.keys()),
@@ -5629,15 +6083,62 @@ with tab_uretim:
                                     width="medium"
                                 ),
                             },
-                            disabled=["No", "Karşılaşma"],
+                            disabled=["No", "Karşılaşma", "Model (1/X/2)", "Halk / Tuzak", "Öneri"],
                             hide_index=True,
                             use_container_width=True,
-                            height=420
+                            height=445
                         )
                         _yeni_k_map = {int(r["ID"]): str(r["Kilit"]) for _, r in _kilit_edit.iterrows() if str(r["Kilit"]) != "🤖 Otopilot"}
                         st.session_state.v21_mac_kilitleri_map = _yeni_k_map
+
                         if _yeni_k_map:
-                            st.info(f"🔒 **{_yeni_k_map.__len__()} maç kilitlendi.** Kalan {15 - len(_yeni_k_map)} maçı Otopilot kendi optimize edecek.")
+                            _k_denetim = kilit_coz_detayli_v213(
+                                _yeni_k_map, st.session_state.secilen_15_mac,
+                                veriler=_veriler_onizleme, halk_map=_halk_onizleme_map,
+                                kilit_kalkani_aktif=bool(v213_kilit_kalkani_aktif),
+                                hedef_kolon=hedef_kolon_sayisi
+                            )
+                            _k_riskler = _k_denetim["risk_raporu"]
+                            if _k_riskler:
+                                _kalkan_mesaj = (
+                                    "Sol menüdeki **🛡️ Kilit Kalkanı AÇIK** olduğu için Otopilot çalıştığında bu riskli bankolar otomatik olarak **🛡️ G0 Çekirdek (Oto Çifte)** korumasına alınacaktır."
+                                    if v213_kilit_kalkani_aktif else
+                                    "⚠️ Sol menüdeki **Kilit Kalkanı KAPALI**! Bu riskli bankolarla devam ederseniz tek maçtan 15/15 şansınız yanabilir."
+                                )
+                                st.error(
+                                    f"🛡️ **Kilit Güvenlik Kalkanı — {len(_k_riskler)} Riskli Banko Tespit Edildi!**\n"
+                                    + "\n".join(
+                                        f"- **#{rk['sira']} {rk['mac']}** (`{rk['kilit']}`): {'; '.join(rk['nedenler'])} → Öneri: **{rk['oneri']}**"
+                                        for rk in _k_riskler
+                                    )
+                                    + f"\n\n{_kalkan_mesaj}"
+                                )
+                            for _gu_k in _k_denetim["genel_uyarilar"]:
+                                st.warning(_gu_k)
+
+                            _kb1, _kb2 = st.columns(2)
+                            with _kb1:
+                                if _k_riskler and st.button(
+                                    f"🛡️ {len(_k_riskler)} Riskli Bankoyu Tek Tıkla G0 Çekirdek Yap",
+                                    key="v213_riskli_g0_btn",
+                                    type="primary",
+                                    use_container_width=True
+                                ):
+                                    _guncel_km = dict(_yeni_k_map)
+                                    for _rk in _k_riskler:
+                                        _guncel_km[int(_rk["id"])] = "🛡️ G0 Çekirdek (Oto Çifte)"
+                                    st.session_state.v21_mac_kilitleri_map = _guncel_km
+                                    st.session_state.v213_kilit_versiyon = int(st.session_state.get("v213_kilit_versiyon", 0)) + 1
+                                    st.toast("✅ Riskli bankolar G0 Çekirdek (Oto Çifte) korumasına alındı!")
+                                    st.rerun()
+                            with _kb2:
+                                if st.button("🧹 Tüm Kilitleri Sıfırla (Saf Otopilot)", key="v213_kilit_sifirla_btn", use_container_width=True):
+                                    st.session_state.v21_mac_kilitleri_map = {}
+                                    st.session_state.v213_kilit_versiyon = int(st.session_state.get("v213_kilit_versiyon", 0)) + 1
+                                    st.toast("🧹 Tüm kilitler temizlendi.")
+                                    st.rerun()
+
+                            st.info(f"🔒 **{len(_yeni_k_map)} maç kilitlendi.** Kalan {15 - len(_yeni_k_map)} maçı Otopilot kendi optimize edecek (ve çalıştığında Saf Otopilot ile kıyaslayacak).")
                     else:
                         st.info("Maç kilitlemek için önce Adım 1'de 15 maç seçin.")
 
@@ -5751,16 +6252,25 @@ with tab_uretim:
                             except Exception as _h_err:
                                 st.warning(f"Halk yüzdeleri biçim hatası nedeniyle atlandı ({_h_err}); saf piyasa/modelle devam edildi.")
 
-                        _kilitli_oto = kilit_haritasi_coz_v21(
+                        _kilit_detay_oto = kilit_coz_detayli_v213(
                             st.session_state.get("v21_mac_kilitleri_map") or {},
-                            st.session_state.secilen_15_mac
+                            st.session_state.secilen_15_mac,
+                            veriler=_veriler_oto,
+                            halk_map=_halk_map_oto,
+                            kilit_kalkani_aktif=bool(v213_kilit_kalkani_aktif),
+                            hedef_kolon=hedef_kolon_sayisi
                         )
+                        _kilitli_oto = _kilit_detay_oto["kilitli_secimler"]
+                        _zorunlu_g0_oto = _kilit_detay_oto["zorunlu_g0_ids"]
+                        _kilit_ham_norm = _kilit_detay_oto["norm_map"]
+
                         _oto_sonuc = v20_otopilot_calistir(
                             _veriler_oto, hedef_kolon_sayisi, otopilot_tarz,
                             halk_map=_halk_map_oto, halk_ctx=_halk_ctx_oto, kolon_fiyati=kolon_fiyati,
                             kilitli_secimler=_kilitli_oto,
                             g0_aktif=bool(v21_g0_aktif),
-                            butce_yukselt_aktif=bool(v21_butce_yukselt)
+                            butce_yukselt_aktif=bool(v21_butce_yukselt),
+                            zorunlu_g0_ids=_zorunlu_g0_oto
                         )
                         # UI bütçe emniyet kapısı
                         if len(_oto_sonuc["garanti"]) > hedef_kolon_sayisi or (
@@ -5768,6 +6278,28 @@ with tab_uretim:
                         ):
                             raise ValueError("Bütçe koruma sınırı aşıldı; çıktı reddedildi.")
 
+                        # Kullanıcı en az 1 kilit verdiyse, arka planda Saf Otopilot (0 Kilit) ile kıyasla!
+                        _saf_sonuc_oto = None
+                        _delta_rep_oto = None
+                        if _kilit_ham_norm:
+                            try:
+                                _saf_sonuc_oto = v20_otopilot_calistir(
+                                    _veriler_oto, hedef_kolon_sayisi, otopilot_tarz,
+                                    halk_map=_halk_map_oto, halk_ctx=_halk_ctx_oto, kolon_fiyati=kolon_fiyati,
+                                    kilitli_secimler={},
+                                    g0_aktif=bool(v21_g0_aktif),
+                                    butce_yukselt_aktif=bool(v21_butce_yukselt),
+                                    zorunlu_g0_ids=None
+                                )
+                                _delta_rep_oto = v213_delta_karsilastir(
+                                    _oto_sonuc, _saf_sonuc_oto, secili_garanti=int(_oto_sonuc["onerilen_garanti"])
+                                )
+                            except Exception:
+                                _saf_sonuc_oto = None
+                                _delta_rep_oto = None
+
+                        st.session_state.v213_saf_sonuc = _saf_sonuc_oto
+                        st.session_state.v213_delta_raporu = _delta_rep_oto
                         st.session_state.v20_otopilot_paketler = _oto_sonuc["paketler"]
                         st.session_state.v20_otopilot_secili_garanti = int(_oto_sonuc["onerilen_garanti"])
                         st.session_state["v201_garanti_secici_radio"] = int(_oto_sonuc["onerilen_garanti"])
@@ -5787,6 +6319,9 @@ with tab_uretim:
                             "halk_ctx": _halk_ctx_oto,
                             "halk_map": _halk_map_oto,
                             "kilitli_secimler": dict(_kilitli_oto),
+                            "kilit_ham_norm": dict(_kilit_ham_norm),
+                            "kalkan_donusenler": list(_kilit_detay_oto["kalkan_donusenler"]),
+                            "kilit_kalkani_aktif": bool(v213_kilit_kalkani_aktif),
                             "g0_aktif": bool(v21_g0_aktif),
                             "butce_yukselt_aktif": bool(v21_butce_yukselt),
                             "iddaa_uygulanan": int(_iddaa_uygulanan),
@@ -5843,7 +6378,7 @@ with tab_uretim:
                     ai_filtre_modu, None, grup_guvence_aktif, _g1_ar_o, _g2_ar_o,
                     g0_indeksleri=_g0_o, g0_max_hata=_g0_max_o
                 )
-                _kilit_now_cmp = kilit_haritasi_coz_v21(
+                _kilit_now_norm = kilit_ham_normalize_v213(
                     st.session_state.get("v21_mac_kilitleri_map") or {},
                     st.session_state.secilen_15_mac
                 )
@@ -5856,8 +6391,19 @@ with tab_uretim:
                     _bayat_nedenler.append("bütçe / birim fiyat / parametre")
                 if _oto_rep.get("tarz") != otopilot_tarz:
                     _bayat_nedenler.append("haftalık tarz")
-                if _oto_rep.get("kilitli_secimler", {}) != _kilit_now_cmp:
-                    _bayat_nedenler.append("kilitli maçlar")
+                if "kilit_ham_norm" in _oto_rep:
+                    if _oto_rep.get("kilit_ham_norm", {}) != _kilit_now_norm:
+                        _bayat_nedenler.append("kilitli maçlar")
+                else:
+                    _kilit_now_cmp = kilit_haritasi_coz_v21(
+                        st.session_state.get("v21_mac_kilitleri_map") or {},
+                        st.session_state.secilen_15_mac,
+                        veriler=st.session_state.analiz_verisi
+                    )
+                    if _oto_rep.get("kilitli_secimler", {}) != _kilit_now_cmp:
+                        _bayat_nedenler.append("kilitli maçlar")
+                if bool(_oto_rep.get("kilit_kalkani_aktif", True)) != bool(v213_kilit_kalkani_aktif) and _kilit_now_norm:
+                    _bayat_nedenler.append("Kilit Kalkanı ayarı")
                 if bool(_oto_rep.get("g0_aktif", True)) != bool(v21_g0_aktif):
                     _bayat_nedenler.append("G0 çekirdek ayarı")
                 if bool(_oto_rep.get("butce_yukselt_aktif", True)) != bool(v21_butce_yukselt):
@@ -5886,6 +6432,86 @@ with tab_uretim:
 
                     st.markdown("#### 🏆 3'lü Otopilot Karar Paneli — 14 / 13 / 12 Garanti Seçimi")
                     st.info(f"**Bülten Teşhisi:** {_tes_o['sinif']}  •  Ort. Favori: **%{_tes_o['ort_fav']}** | Net Favori: **{_tes_o['net_fav']}** | Ortada Maç: **{_tes_o['ortada']}**")
+
+                    _kalkan_don = _oto_rep.get("kalkan_donusenler") or []
+                    if _kalkan_don:
+                        st.success(
+                            f"🛡️ **Kilit Güvenlik Kalkanı Devreye Girdi ({len(_kalkan_don)} Riskli Banko Korundu):**\n"
+                            + "\n".join(f"- {x}" for x in _kalkan_don)
+                        )
+
+                    _saf_son_ui = st.session_state.get("v213_saf_sonuc")
+                    if isinstance(_saf_son_ui, dict) and (_oto_rep.get("kilit_ham_norm") or _oto_rep.get("kilitli_secimler")):
+                        _akt_g_delta = int(st.session_state.get("v20_otopilot_secili_garanti") or _ozet_o["garanti_derecesi"])
+                        _delta_ui = v213_delta_karsilastir(
+                            {"paketler": st.session_state.get("v20_otopilot_paketler") or {}, "onerilen_garanti": _akt_g_delta},
+                            _saf_son_ui,
+                            secili_garanti=_akt_g_delta
+                        )
+                        if _delta_ui:
+                            def _v213_saf_otopilota_gec():
+                                _ss = st.session_state.get("v213_saf_sonuc")
+                                if not isinstance(_ss, dict):
+                                    return
+                                _on_g = int(_ss["onerilen_garanti"])
+                                st.session_state.v21_mac_kilitleri_map = {}
+                                st.session_state.v213_kilit_versiyon = int(st.session_state.get("v213_kilit_versiyon", 0)) + 1
+                                st.session_state.v20_otopilot_paketler = _ss["paketler"]
+                                st.session_state.v20_otopilot_secili_garanti = _on_g
+                                st.session_state["v201_garanti_secici_radio"] = _on_g
+                                _rep_old = dict(st.session_state.get("v20_otopilot_raporu") or {})
+                                _rep_old.update({
+                                    "bulten_teshis": _ss["bulten_teshis"],
+                                    "yarisma_tablosu": _ss["yarisma_tablosu"],
+                                    "neden_secildi": _ss["neden_secildi"],
+                                    "kazanan_ad": _ss["kazanan_ad"],
+                                    "kazanan_sablon_str": _ss["kazanan_sablon_str"],
+                                    "onerilen_garanti": _on_g,
+                                    "aktif_garanti": _on_g,
+                                    "kilitli_secimler": {},
+                                    "kilit_ham_norm": {},
+                                    "kalkan_donusenler": [],
+                                })
+                                st.session_state.v20_otopilot_raporu = _rep_old
+                                st.session_state.v213_saf_sonuc = None
+                                st.session_state.v213_delta_raporu = None
+                                _v201_paket_aktive_et(_on_g)
+
+                            _k_say_d = len(_oto_rep.get("kilit_ham_norm") or _oto_rep.get("kilitli_secimler") or {})
+                            if _delta_ui["zararli"]:
+                                st.warning(
+                                    f"⚖️ **Otopilot vs. Benim Müdahalem ({_k_say_d} Kilit) — DİKKAT: Kilitleriniz Sistemi Zayıflattı!**\n"
+                                    f"Efektif Çekirdek Riski: **%{_delta_ui['saf_risk']:.1f} → %{_delta_ui['kilitli_risk']:.1f} ({_delta_ui['d_risk']:+.1f}p)**  •  "
+                                    f"İdeal 13+: **{_delta_ui['d_13']:+.1f}p**  •  "
+                                    f"İdeal 14+: **{_delta_ui['d_14']:+.2f}p**  •  "
+                                    f"Otopilot Skoru: **{_delta_ui['d_skor']:+.1f}**"
+                                )
+                                st.button(
+                                    "↩️ Kilitleri Kaldır ve Saf Otopilot Paketine Geç (Anında — Tekrar Hesaplamaz)",
+                                    key="v213_saf_oto_gec_btn",
+                                    type="primary",
+                                    use_container_width=True,
+                                    on_click=_v213_saf_otopilota_gec
+                                )
+                            elif _delta_ui["faydali"]:
+                                st.success(
+                                    f"⚖️ **Otopilot vs. Benim Müdahalem ({_k_say_d} Kilit) — Kilitleriniz Sistemi Güçlendirdi!**  "
+                                    f"Çekirdek Riski: **{_delta_ui['d_risk']:+.1f}p** | İdeal 13+: **{_delta_ui['d_13']:+.1f}p** | Skor: **{_delta_ui['d_skor']:+.1f}**"
+                                )
+                            else:
+                                st.info(
+                                    f"⚖️ **Otopilot vs. Benim Müdahalem ({_k_say_d} Kilit) — Nötr / Dengeli Etki:**  "
+                                    f"Çekirdek Riski: **{_delta_ui['d_risk']:+.1f}p** | İdeal 13+: **{_delta_ui['d_13']:+.1f}p** | Skor: **{_delta_ui['d_skor']:+.1f}**"
+                                )
+                            with st.expander("⚖️ Önce–Sonra Karşılaştırma Tablosu (Saf Otopilot vs. Benim Kilitlerim)", expanded=_delta_ui["zararli"]):
+                                st.dataframe(pd.DataFrame(_delta_ui["tablo"]), hide_index=True, use_container_width=True)
+                                if not _delta_ui["zararli"]:
+                                    st.button(
+                                        "🔄 İsterseniz Saf Otopilot (0 Kilit) Paketine Anında Geçin",
+                                        key="v213_saf_oto_gec_alt_btn",
+                                        use_container_width=True,
+                                        on_click=_v213_saf_otopilota_gec
+                                    )
 
                     _paketler_o = st.session_state.get("v20_otopilot_paketler") or {}
                     _mevcut_tiers = [g for g in (14, 13, 12) if g in _paketler_o]
@@ -6032,21 +6658,21 @@ with tab_uretim:
                                     st.download_button(
                                         "📥 Spor Toto 1-0-2 TXT İndir",
                                         v171_toto_0_txt(_raw20),
-                                        file_name=f"SPOR_TOTO_V212_{_ozet_o['garanti_derecesi']}G_102_{_inf20['columns']}K_{_val20['txt_sha256'][:10]}.txt",
+                                        file_name=f"SPOR_TOTO_V213_{_ozet_o['garanti_derecesi']}G_102_{_inf20['columns']}K_{_val20['txt_sha256'][:10]}.txt",
                                         mime="text/plain", type="primary", use_container_width=True, key="v20_dl_102"
                                     )
                                 with _dl2:
                                     st.download_button(
                                         "📥 Analiz 1-X-2 TXT İndir",
                                         _raw20,
-                                        file_name=f"SPOR_TOTO_V212_{_ozet_o['garanti_derecesi']}G_1X2_{_inf20['columns']}K_{_val20['txt_sha256'][:10]}.txt",
+                                        file_name=f"SPOR_TOTO_V213_{_ozet_o['garanti_derecesi']}G_1X2_{_inf20['columns']}K_{_val20['txt_sha256'][:10]}.txt",
                                         mime="text/plain", use_container_width=True, key="v20_dl_1x2"
                                     )
                                 with _dl3:
                                     st.download_button(
                                         "📦 Tam Denetimli Paket (ZIP)",
                                         _zip20,
-                                        file_name=f"SPOR_TOTO_V212_{_ozet_o['garanti_derecesi']}G_PAKET_{_val20['txt_sha256'][:10]}.zip",
+                                        file_name=f"SPOR_TOTO_V213_{_ozet_o['garanti_derecesi']}G_PAKET_{_val20['txt_sha256'][:10]}.zip",
                                         mime="application/zip", use_container_width=True, key="v20_dl_zip"
                                     )
                                 st.caption(f"TXT SHA-256: `{_val20['txt_sha256']}` • Canlı bahis/ödeme otomasyonu kapalıdır.")
