@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v22.1.1 — Exact Minimum Cost & Banko Risk Control",
+    page_title="Spor Toto AI Pro v22.2 — Independent Exact Audit Engine",
     page_icon="🏆",
     layout="wide"
 )
@@ -70,7 +70,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- HTML KULLANIM KILAVUZU ---
-KULLANIM_KILAVUZU_HTML = "<!doctype html><html lang='tr'><head><meta charset='utf-8'><title>Spor Toto AI Pro v22.1.1</title><style>body{max-width:760px;margin:48px auto;font:17px/1.65 system-ui,Arial;color:#243044;padding:0 20px}h1{color:#14375b}li{margin-bottom:10px}.note{padding:12px 16px;border-left:4px solid #2563eb;background:#f5f8ff}</style></head><body><h1>SPOR TOTO AI PRO v22.1.1 — EXACT MINIMUM COST &amp; BANKO RISK CONTROL</h1><p>v22.1.1: Otopilot 14G/13G/12G için gerçek banko tavanı 4/3/3; sabit hedefte minimum kolon araması, ham ve filtreli kapsama ayrı raporlanır; bütçe doldurma varsayılan kapalı. Uzman modu önceki motoru kullanır. Önceki v21.4 yükseltmeleri: (1) <b>Keskin Büro Oranı Önceliği</b> (3+ Avrupa bürosu varsa kaba API tahminini karıştırmaz; bürosu eksik maçı anında alarm verir), (2) <b>Dinamik Favori-Duyarlı Tuzak &amp; Tek Maçlık Ters Favori Alarmı</b> (gerçek kırılgan tuzaklarla doğal popüler favorileri ayırır, 1 maçlık ev/deplasman kaymasını bile yakalar), (3) <b>Kolon Yoğunluğu &amp; 14+ Dengeli Otopilot Puanlama</b> (aşırı seyrek 12G yanlılığını giderir), (4) <b>Banko Korumalı Akıllı Takas</b> (ham tavan engeline takılmadan riskli bankoyu çifteye çevirir) ve (5) <b>Tutarlı Efektif Çekirdek Riski Göstergesi</b>.</p><ol><li>Sol menüde <b>🟢 Otopilot</b> modunu, API anahtarınızı ve bütçenizi belirleyin.</li><li><b>ADIM 1:</b> Bülten günlerini yükleyip resmî 15 maçı seçin ve sırayı onaylayın.</li><li><b>ADIM 2 (İsteğe Bağlı):</b> Halk yüzdesi ve İddaa oranlarını satır–maç önizlemesiyle doğrulayın; büro oranı eksik uyarısı çıkan maçlara İddaa oranı girin.</li><li><b>ADIM 3:</b> <b>🚀 TEK TIKLA 3'LÜ OTOPİLOTU BAŞLAT</b> düğmesine basın; 14/13/12 Garanti kartlarında Kolon Yoğunluğu ve Efektif Çekirdek Riskini görerek seçin.</li><li><b>ADIM 4</b>'te A01–A10 denetimli TXT/ZIP dosyalarınızı indirin.</li></ol><p class='note'><b>Önemli:</b> Kapsama, simülasyon ve sigorta hesapları tanımlı varsayımlara dayalı analiz araçlarıdır; gerçek maç sonucu veya kazanç garantisi yoktur.</p></body></html>"
+KULLANIM_KILAVUZU_HTML = "<!doctype html><html lang='tr'><head><meta charset='utf-8'><title>Spor Toto AI Pro v22.2</title><style>body{max-width:760px;margin:48px auto;font:17px/1.65 system-ui,Arial;color:#243044;padding:0 20px}h1{color:#14375b}li{margin-bottom:10px}.note{padding:12px 16px;border-left:4px solid #2563eb;background:#f5f8ff}</style></head><body><h1>SPOR TOTO AI PRO v22.2 — EXACT MINIMUM COST &amp; BANKO RISK CONTROL</h1><p>v22.2: Bağımsız Hamming sayımı, eski hedefin yeniden oluşturulması, yerel maç öncesi performans kaydı ve tarihsel rapor. Otopilot 14G/13G/12G için gerçek banko tavanı 4/3/3; sabit hedefte minimum kolon araması, ham ve filtreli kapsama ayrı raporlanır; bütçe doldurma varsayılan kapalı. Uzman modu önceki motoru kullanır. Önceki v21.4 yükseltmeleri: (1) <b>Keskin Büro Oranı Önceliği</b> (3+ Avrupa bürosu varsa kaba API tahminini karıştırmaz; bürosu eksik maçı anında alarm verir), (2) <b>Dinamik Favori-Duyarlı Tuzak &amp; Tek Maçlık Ters Favori Alarmı</b> (gerçek kırılgan tuzaklarla doğal popüler favorileri ayırır, 1 maçlık ev/deplasman kaymasını bile yakalar), (3) <b>Kolon Yoğunluğu &amp; 14+ Dengeli Otopilot Puanlama</b> (aşırı seyrek 12G yanlılığını giderir), (4) <b>Banko Korumalı Akıllı Takas</b> (ham tavan engeline takılmadan riskli bankoyu çifteye çevirir) ve (5) <b>Tutarlı Efektif Çekirdek Riski Göstergesi</b>.</p><ol><li>Sol menüde <b>🟢 Otopilot</b> modunu, API anahtarınızı ve bütçenizi belirleyin.</li><li><b>ADIM 1:</b> Bülten günlerini yükleyip resmî 15 maçı seçin ve sırayı onaylayın.</li><li><b>ADIM 2 (İsteğe Bağlı):</b> Halk yüzdesi ve İddaa oranlarını satır–maç önizlemesiyle doğrulayın; büro oranı eksik uyarısı çıkan maçlara İddaa oranı girin.</li><li><b>ADIM 3:</b> <b>🚀 TEK TIKLA 3'LÜ OTOPİLOTU BAŞLAT</b> düğmesine basın; 14/13/12 Garanti kartlarında Kolon Yoğunluğu ve Efektif Çekirdek Riskini görerek seçin.</li><li><b>ADIM 4</b>'te A01–A10 denetimli TXT/ZIP dosyalarınızı indirin.</li></ol><p class='note'><b>Önemli:</b> Kapsama, simülasyon ve sigorta hesapları tanımlı varsayımlara dayalı analiz araçlarıdır; gerçek maç sonucu veya kazanç garantisi yoktur.</p></body></html>"
 
 # --- SESSION STATE BAŞLATMA ---
 varsayilan_state = {
@@ -97,7 +97,7 @@ varsayilan_state = {
     "canli_sonuclar_baz": ["⏳ Bekliyor"] * 15,
     "canli_skor_metni": ["-"] * 15,
     "kalan_kota": "Bilinmiyor",
-    "sema_versiyonu": "22.1",
+    "sema_versiyonu": "22.2",
     "v211_ham_analiz_verisi": None,
     "v212_yedek_takip_modu": False,
     "v213_kilit_versiyon": 0,
@@ -121,7 +121,7 @@ for anahtar, deger in varsayilan_state.items():
     if anahtar not in st.session_state:
         st.session_state[anahtar] = deger
 
-if st.session_state.get("sema_versiyonu") != "22.1":
+if st.session_state.get("sema_versiyonu") != "22.2":
     st.session_state.uretilen_kuponlar = None
     st.session_state.son_uretim_ozeti = None
     st.session_state.son_param_imzasi = None
@@ -148,7 +148,7 @@ if st.session_state.get("sema_versiyonu") != "22.1":
     st.session_state.v213_kilit_kalkani_aktif = True
     st.session_state.v213_saf_sonuc = None
     st.session_state.v213_delta_raporu = None
-    st.session_state.sema_versiyonu = "22.1"
+    st.session_state.sema_versiyonu = "22.2"
 
 DESTEKLENEN_LIGLER = {
     203: "🇹🇷 Süper Lig", 204: "🇹🇷 1. Lig", 205: "🇹🇷 Türkiye Kupası",
@@ -319,7 +319,7 @@ if isinstance(_v221_pending, dict):
         st.session_state[_key] = _val
 v221_historical = st.sidebar.radio("İşlem türü", ["Normal kullanım", "Tarihsel test (yalnız analiz)"], key="v221_mode") == "Tarihsel test (yalnız analiz)"
 
-# v22.1.1: Historical replay does not instantiate the normal sidebar.
+# v22.2: Historical replay does not instantiate the normal sidebar.
 # Initialize the same risk thresholds used by the normal Otopilot, without
 # consulting any stale live widgets or calling the API.
 if v221_historical:
@@ -329,7 +329,7 @@ if v221_historical:
 
 if not v221_historical:
     with st.sidebar:
-        st.markdown("## 🏆 Spor Toto AI v22.1.1")
+        st.markdown("## 🏆 Spor Toto AI v22.2")
         st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
         st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
@@ -702,7 +702,7 @@ if not v221_historical:
                 "Bütçe koruması için gelişmiş ayarlardaki analiz iznini kapatın."
             )
 
-        with st.expander("💾 Oturumu kaydet / geri yükle (v22.1.1 Tam Yedek)", expanded=False):
+        with st.expander("💾 Oturumu kaydet / geri yükle (v22.2 Tam Yedek)", expanded=False):
             st.markdown("---")
             st.markdown("### 💾 4. Haftalık Bülten & Otopilot Tam Yedeği")
             if st.session_state.analiz_verisi is not None:
@@ -718,7 +718,7 @@ if not v221_historical:
                             _p_copy["garanti"] = _p_copy["garanti"].tolist()
                         _ser_paketler[str(_gk)] = _p_copy
                 yedek_paket = {
-                    "versiyon": "22.1.1",
+                    "versiyon": "22.2",
                     "kayit_zamani_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                     "hedef_butce_tl": float(hedef_butce_tl),
                     "kolon_fiyati": float(kolon_fiyati),
@@ -762,7 +762,7 @@ if not v221_historical:
 
             if st.session_state.get('v172_restore_notice'):
                 st.info(st.session_state.v172_restore_notice)
-            yuklenen_oturum = st.file_uploader("📂 Kayıtlı Oturumu Yükle (.JSON — v22.1.1 / v22.1 / v22.0 / v21.4 / v21.3 / v21.2 / v19.0 uyumlu):", type=["json"])
+            yuklenen_oturum = st.file_uploader("📂 Kayıtlı Oturumu Yükle (.JSON — v22.2 / v22.1.1 / v22.1 / v22.0 / v21.4 / v21.3 / v21.2 / v19.0 uyumlu):", type=["json"])
             if yuklenen_oturum is not None:
                 if st.button("♻️ Oturumu Geri Yükle", use_container_width=True):
                     try:
@@ -3551,7 +3551,7 @@ def _cekirdek_hata_riski_hesapla_v211(veriler, sablon, g0_idx_list=None, g0_max_
 
 
 # ==============================================================================
-# v22.1.1 — Sabit hedef evreni / minimum maliyet denetimi
+# v22.2 — Sabit hedef evreni / minimum maliyet denetimi
 # ==============================================================================
 V22_BANKO_TAVAN = {14: 4, 13: 3, 12: 3}
 
@@ -5896,7 +5896,7 @@ def v18_zip_kontrol(zip_bytes, skip_recount=False):
             'txt_sha256':m['txt_sha256'],'matches':len(m['matches']),
             'analyzed_at':report.get('checked_at_utc')}
 
-# v22.1.1 — replay runs in an isolated UI, never alters the live session.
+# v22.2 — replay runs in an isolated UI, never alters the live session.
 def v221_snapshot_issues(maclar, tahminler, saved_at=None):
     issues = []
     try:
@@ -5935,6 +5935,251 @@ def v221_replay_input(d):
     return mac, [dict(x) for x in v], opts
 
 
+# v22.2 — independent reference audit (does not change generation or live acceptance).
+# Canonical rows use literal 1/X/2; no production Hamming helper is called.
+def v222_rows(rows, label='satırlar'):
+    if rows is None:
+        raise ValueError(f'{label}: eksik veri')
+    seq = [''.join(row) if not isinstance(row, str) else row for row in rows]
+    if not seq or any(len(row)!=15 or set(row)-set('1X2') for row in seq):
+        raise ValueError(f'{label}: geçersiz veya boş 15 işaretli satır')
+    if len(set(seq)) != len(seq):
+        raise ValueError(f'{label}: yinelenen satır')
+    return seq
+
+
+def v222_sha(rows):
+    return hashlib.sha256('\n'.join(sorted(rows)).encode('ascii')).hexdigest()
+
+
+def v222_payload_sha(payload):
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode('utf-8')).hexdigest()
+
+
+def v222_digits(rows):
+    return np.asarray([[{'1':0,'X':1,'2':2}[c] for c in row] for row in rows], dtype=np.int8)
+
+
+def v222_best(tickets, targets, limit=60_000_000):
+    # Independent, direct pairwise Hamming count; fail closed at explicit resource cap.
+    if len(tickets)*len(targets)>limit:
+        raise MemoryError('Bağımsız doğrudan sayım kaynak sınırı; sonuç kanıtlanmadı.')
+    a,b=v222_digits(tickets),v222_digits(targets)
+    best=np.zeros(len(b),dtype=np.int8)
+    for i in range(0,len(b),256):
+        x=b[i:i+256]; scores=np.zeros(len(x),dtype=np.int8)
+        for j in range(0,len(a),256):
+            scores=np.maximum(scores,(x[:,None,:]==a[None,j:j+256,:]).sum(axis=2).max(axis=1))
+        best[i:i+len(x)]=scores
+    return best
+
+
+def v222_raw(template, cap=265000):
+    from itertools import product
+    if len(template)!=15 or any(not s or len(set(s))!=len(s) or set(s)-set('1X2') for s in template):
+        raise ValueError('Geçersiz şablon')
+    if math.prod(map(len,template))>cap:
+        raise MemoryError('Ham evren kaynak sınırı; bağımsız sayım yapılmadı.')
+    return [''.join(x) for x in product(*template)]
+
+
+def v222_counts(best):
+    return {str(g):int(np.count_nonzero(best>=g)) for g in (12,13,14,15)}
+
+
+def v222_external(tickets, template, g):
+    # Enumerate the union of all radius-(15-g) ternary Hamming balls.
+    # Unlike the main engine, no min-plus distance transform is used.
+    from itertools import combinations, product
+    from collections import Counter
+    a=v222_digits(tickets).astype(np.int32)
+    powers=3**np.arange(15,dtype=np.int32)
+    ids=a@powers
+    rad=15-int(g)
+    size=3**15
+    volume=sum(math.comb(15,k)*2**k for k in range(rad+1))
+    if len(a)*volume>25_000_000:
+        raise MemoryError('Dış hata sayımı kaynak sınırı; ispat yok.')
+    covered=np.zeros(size,dtype=bool)
+    covered[ids]=True
+    for k in range(1,rad+1):
+        for pos in combinations(range(15),k):
+            pos=np.asarray(pos,dtype=np.intp)
+            old=a[:,pos]
+            for delta in product((1,2),repeat=k):
+                diff=((old+np.asarray(delta))%3-old)@powers[pos]
+                covered[ids+diff]=True
+    totals=[1]
+    for s in template:
+        nxt=[0]*(len(totals)+1)
+        for i,n in enumerate(totals):
+            nxt[i]+=n*len(s); nxt[i+1]+=n*(3-len(s))
+        totals=nxt
+    hit=np.zeros(16,dtype=np.int64)
+    for start in range(0,size,250000):
+        ix=np.flatnonzero(covered[start:start+250000])+start
+        if not len(ix): continue
+        outside=np.zeros(len(ix),dtype=np.int8)
+        for i,s in enumerate(template):
+            outside+=np.asarray([c not in s for c in '1X2'],dtype=np.int8)[(ix//powers[i])%3]
+        hit+=np.bincount(outside,minlength=16)
+    return [{'dis_hata':i,'senaryo':int(totals[i]),'kapsanan':int(hit[i]),'kapsama':100*int(hit[i])/totals[i] if totals[i] else None} for i in range(4)]
+
+
+def v222_rebuild_old(old, archive):
+    # Legacy targets were not archived. Reconstruct using saved parameters,
+    # not today's result or any changed odds. Mark as reconstructed evidence.
+    z=old['ozet']; cfg=old['aktif_ayar']; s=z['g_sablon']; v=z['s_veriler']
+    if [int(x['id']) for x in v] != [int(x) for x in archive['secilen_mac_idleri']]:
+        raise ValueError('Eski hedef maç sırası farklı.')
+    g0=list(z.get('g0_indeksleri') or [])
+    df=sorted(old['df'],key=lambda x:int(x['Sıra']))
+    if [int(x['ID']) for x in df]!=[int(x['id']) for x in v]:
+        raise ValueError('Eski hedef tablo sırası farklı.')
+    g1=[i for i,r in enumerate(df) if i not in g0 and r['🌟 G1'] and len(s[i])>1]
+    g2=[i for i,r in enumerate(df) if i not in g0 and r['🔥 G2'] and len(s[i])>1]
+    ar1=(0,max(1,math.ceil(len(g1)*.65))) if g1 else (0,15)
+    ar2=(0,max(2,math.ceil(len(g2)*.80))) if g2 else (0,15)
+    pub=None; crowd=float(z.get('v173_crowd_weight',0))
+    if crowd:
+        hm,bad,hc=tablo_halk_verisi_derle_v191(pd.DataFrame(df))
+        if bad or not hc or hc['sha256']!=z.get('v173_public_sha256'):
+            raise ValueError('Eski halk verisi özeti eşleşmedi.')
+        pub=np.asarray([hm[int(x['id'])]['q'] for x in v],dtype=float)
+    lim=tam_otonom_analiz(v,cfg['strateji_modu'],aktif_sablon=s)
+    t,*_=vektorel_filtrele(s,v,lim,g1,ar1,g2,ar2,
+        log_zarf_aktif=cfg['log_zarf_aktif'],kademe_aktif=cfg['kademe_filtre_aktif'],
+        entropi_aktif=cfg['entropi_filtresi'],homojen_aktif=cfg['homojen_bulten'],
+        kati_filtre=cfg['kati_filtre_kilidi'],public_prob=pub,crowd_strength=crowd,
+        ikramiye_filtre_aktif=cfg['ikramiye_filtre_aktif'],ikramiye_max_fav=cfg['ikramiye_max_fav'],
+        ikramiye_min_fav_disi=cfg['ikramiye_min_fav_disi'],ikramiye_min_agir_surp=cfg['ikramiye_min_agir_surp'],
+        ikramiye_z_ust_tavan=cfg['ikramiye_z_ust_tavan'],ikramiye_populer_ele_yuzde=cfg['ikramiye_populer_ele_yuzde'],
+        g0_indeksleri=g0,g0_max_hata=int(z.get('g0_max_hata',1)))
+    rows=v222_rows(t,'eski yeniden oluşturulan hedef')
+    if len(rows)!=int(z['filtreli_adet']): raise ValueError('Eski hedef adedi yeniden üretilemedi.')
+    return rows
+
+
+def v222_independent(package, g, archive=None):
+    z=package['ozet']; original=package['v22_denetim']; minimum=package['v22_minimum']
+    t=v222_rows(z['v22_hedef_satirlari'],'hedef'); a=v222_rows(package['garanti'],'nihai')
+    template=z['g_sablon']; raw=v222_raw(template); rawset=set(raw)
+    if not set(t)<=rawset or not set(a)<=rawset or not set(a)<=set(t):
+        raise ValueError('Hedef/aday/kolon üyeliği tutarsız.')
+    digest=v222_sha(t); g=int(g)
+    if digest!=original['hedef_sha256'] or digest!=minimum['hedef_sha256']:
+        raise ValueError('Hedef SHA-256 farklı.')
+    best=v222_best(a,t); hb=v222_best(a,raw)
+    tc=v222_counts(best); rc=v222_counts(hb)
+    stages={}
+    for name,rows in [('ilk',z['v221_ilk_kolonlar']),('temel',z['v221_temel_kolonlar']),('nihai',a)]:
+        rows=v222_rows(rows,name); h=v222_best(rows,t); stage=original['v221_asamalar'][name]
+        if not set(rows)<=set(t) or stage['sha256']!=v222_sha(rows) or stage['kolon']!=len(rows) or not np.all(h>=g):
+            raise ValueError(f'{name} aşaması bağımsız doğrulamayı geçemedi.')
+        stages[name]={'columns':len(rows),'sha256':v222_sha(rows),'covered':int(np.sum(h>=g)),'target_sha256':digest}
+    fixed=[i+1 for i in range(15) if len({row[i] for row in a})==1]
+    hidden=[i for i in fixed if len(template[i-1])>1]
+    if len(fixed)>V22_BANKO_TAVAN[g] or fixed!=original['bankolar'] or hidden!=original['gizli_banko']:
+        raise ValueError('Bağımsız banko denetimi başarısız.')
+    probs=[]
+    for i in fixed:
+        v=z['s_veriler'][i-1]; probs.append(float(v[a[0][i-1]])/sum(float(v[k]) for k in '1X2'))
+    risk=100*(1-math.prod(probs))
+    if tc[str(g)]!=len(t) or len(t)!=original['hedef_adet'] or len(raw)!=original['ham_adet'] or int(hb.min())!=original['ham_min_isabet'] or abs(100*rc[str(g)]/len(raw)-original['ham_kapsama'])>1e-8 or abs(risk-original['banko_riski'])>1e-8:
+        raise ValueError('Kapsama/risk iddiası bağımsız sayımla eşleşmedi.')
+    external=v222_external(a,template,g)
+    expected=original.get('dis_hata_denetimi') or []
+    if expected and any((x['senaryo'],x['kapsanan'])!=(y['senaryo'],y['kapsanan']) for x,y in zip(external,expected)):
+        raise ValueError('Dış hata sayımı uyuşmuyor.')
+    if external[0]['kapsanan']!=rc[str(g)]: raise ValueError('İki bağımsız sayım uyuşmuyor.')
+    # A separately computed conservative bound for the *same* candidate set.
+    # No solver status is promoted to an independent optimality certificate.
+    lower=None; max_cover=None
+    if len(t)**2<=20_000_000:
+        td=v222_digits(t); max_cover=0
+        for j in range(0,len(td),128):
+            hit=(td[:,None,:]==td[None,j:j+128,:]).sum(axis=2)>=g
+            max_cover=max(max_cover,int(hit.sum(axis=0).max()))
+        lower=math.ceil(len(t)/max_cover)
+    base=stages['temel']['columns']
+    result={'status':'PASS_INDEPENDENT_EXACT_COUNTS','target_sha256':digest,'candidate_sha256':digest,
+        'candidate_scope':'Adaylar = filtreli hedef; daha geniş aday evreni incelenmedi.',
+        'target_count':len(t),'raw_count':len(raw),'target_12_15_counts':tc,'raw_12_15_counts':rc,
+        'raw_min_hits':int(hb.min()),'bankos':fixed,'hidden_bankos':hidden,'banko_risk_independence_model_pct':risk,
+        'external':external,'stages':stages,'lower_bound_independent':lower,'max_cover_per_candidate':max_cover,
+        'base_upper_bound':base,'minimum_independently_proved':lower==base if lower is not None else False,
+        'original_minimum_solver_claim':bool(minimum.get('optimal',False)),
+        'legacy_comparison':{'status':'NO_LEGACY_TARGET'}}
+    if archive is not None:
+        old=(archive.get('v20_otopilot_paketler') or {}).get(str(g))
+        if old:
+            try:
+                saved=old['ozet'].get('v22_hedef_satirlari')
+                ot=v222_rows(saved) if saved else v222_rebuild_old(old,archive)
+                oa=v222_rows(old['garanti']); ob=v222_best(oa,ot)
+                old_same_ids=[int(i) for i in old['ozet']['mac_ids']]==[int(i) for i in z['mac_ids']]
+                same=old_same_ids and set(ot)==set(t)
+                result['legacy_comparison']={'status':'MATCH' if same else 'DIFFERENT_TARGET',
+                    'evidence':'ARCHIVED_TARGET_ROWS' if saved else 'RECONSTRUCTED_LEGACY_TARGET_NOT_ORIGINAL_CERTIFICATE',
+                    'old_target_sha256':v222_sha(ot),'old_target_count':len(ot),'old_target_covered':int(np.sum(ob>=g)),
+                    'same_target':same,'old_columns':len(oa),'new_columns':len(a),
+                    'same_target_cost_comparison_valid':same and bool(np.all(ob>=g))}
+            except (ValueError,KeyError,TypeError,MemoryError) as e:
+                result['legacy_comparison']={'status':'NOT_VERIFIED','reason':str(e)}
+    return result
+
+
+def v222_create_record(mac, predictions, package, g, budget, price, now=None):
+    # Manual, local analysis record. Hash integrity is NOT trusted timestamping.
+    supplied_now=now is not None
+    now=v17_utc(now if supplied_now else datetime.now(timezone.utc))
+    errors=v221_snapshot_issues(mac,predictions,now.isoformat())
+    if errors: raise ValueError('; '.join(errors))
+    z=package['ozet']; ids=[int(m['id']) for m in mac]
+    if ids!=[int(i) for i in z['mac_ids']]: raise ValueError('Paket/maç sırası farklı.')
+    if any([float(v[k]) for k in '1X2']!=[float(w[k]) for k in '1X2'] for v,w in zip(predictions,z['s_veriler'])):
+        raise ValueError('Paket ve maç öncesi olasılıklar farklı.')
+    rows=v222_rows(package['garanti'])
+    cost=Decimal(len(rows))*Decimal(str(price))
+    if cost>Decimal(str(budget)): raise ValueError('Bütçe aşıldı.')
+    audit=v222_independent(package,g)
+    if not supplied_now:
+        now=v17_utc(datetime.now(timezone.utc))
+        errors=v221_snapshot_issues(mac,predictions,now.isoformat())
+        if errors: raise ValueError('; '.join(errors))
+    payload={'version':'22.2','scope':'PREMATCH_ANALYSIS_RECORD_ONLY','recorded_at_utc':now.isoformat(),
+        'real_money_approved':False,'timestamp_authentication':'LOCAL_CLOCK_NOT_INDEPENDENTLY_AUTHENTICATED',
+        'matches':[{k:m[k] for k in ('id','ev','dep','tarih','saat')} for m in mac],
+        'predictions':[{k:v[k] for k in ('id','1','X','2','source_fetched_at','snapshot_utc')} for v in predictions],
+        'target':int(g),'budget_tl':float(budget),'price_tl':float(price),'cost_tl':float(cost),
+        'columns':rows,'columns_sha256':v222_sha(rows),'audit':audit}
+    return {'payload':payload,'payload_sha256':v222_payload_sha(payload)}
+
+
+def v222_score_record(record, outcome, now=None):
+    p=record['payload']
+    if p.get('scope')!='PREMATCH_ANALYSIS_RECORD_ONLY' or v222_payload_sha(p)!=record.get('payload_sha256'):
+        raise ValueError('Kayıt özeti veya türü geçersiz.')
+    errors=v221_snapshot_issues(p['matches'],p['predictions'],p['recorded_at_utc'])
+    if errors: raise ValueError('; '.join(errors))
+    last=max(v17_utc(f"{m['tarih']}T{m['saat']}:00+03:00") for m in p['matches'])
+    if v17_utc(now if now is not None else datetime.now(timezone.utc))<=last:
+        raise ValueError('Tüm maçların başlangıç zamanı geçmeden sonuç değerlendirilmez.')
+    a=v222_rows(p['columns']); o=v222_rows([outcome],'sonuç')[0]
+    if v222_sha(a)!=p['columns_sha256']: raise ValueError('Kolon özeti farklı.')
+    hits=[sum(x==y for x,y in zip(row,o)) for row in a]
+    # A proper score for the stored probabilities, independent of the columns.
+    losses=[]; brier=[]
+    for v,y in zip(p['predictions'],o):
+        q=np.asarray([float(v[k]) for k in '1X2']); q/=q.sum(); idx='1X2'.index(y)
+        losses.append(-math.log(q[idx])); brier.append(float(np.sum((q-np.eye(3)[idx])**2)))
+    return {'scope':'RETROSPECTIVE_USER_ENTERED_RESULTS_ONLY','record_sha256':record['payload_sha256'],
+        'results':o,'real_money_approved':False,'results_verified':False,'timestamp_authenticated':False,
+        'columns':len(a),'best_hits':max(hits),'mean_hits':float(np.mean(hits)),
+        'hit_histogram':{str(i):hits.count(i) for i in range(16)},'mean_log_loss':float(np.mean(losses)),
+        'mean_multiclass_brier':float(np.mean(brier))}
+
+
 def v221_replay_report(d, raw_sha, boost=False):
     mac, v, opts = v221_replay_input(d)
     budget, price = opts["v221_budget"], opts["v221_unit_price"]
@@ -5945,13 +6190,13 @@ def v221_replay_report(d, raw_sha, boost=False):
     hm, bad, hc = tablo_halk_verisi_derle_v191(df) if d.get("v20_otopilot_halk_raw") else ({}, [], None)
     if bad: raise ValueError("Arşiv halk yüzdeleri geçersiz: " + ", ".join(bad))
     locks = kilit_coz_detayli_v213(d.get("v21_mac_kilitleri_map") or {}, mac, veriler=v, halk_map=hm, kilit_kalkani_aktif=opts["v213_oto_kilit_kalkan_toggle"], hedef_kolon=cap)
-    report = {"version":"22.1.1", "scope":"HISTORICAL_ANALYSIS_ONLY", "real_money_approved":False, "analysis_package_eligible":False, "archive_sha256":raw_sha, "saved_at_utc":d["kayit_zamani_utc"], "budget_tl":budget, "unit_price_tl":price, "column_limit":cap, "boost":bool(boost), "source_timing":"ARCHIVE_PRE_KICKOFF_TIMESTAMPS_CONSISTENT_NOT_AUTHENTICATED", "A03_live":"BLOCKED_HISTORICAL_MODE", "A04_archive":"PASS_TIMESTAMP_CONSISTENCY_ONLY", "packages":{}, "unavailable":[], "notes":["Sonuçlar optimizasyona verilmedi; API çağrısı yok.", "Tarihsel yeniden hesaplama; maç öncesi üretilmiş yeni tahmin değildir.", "Hedefler farklıysa maliyet kıyası aynı kapsam anlamına gelmez."]}
+    report = {"version":"22.2", "scope":"HISTORICAL_ANALYSIS_ONLY", "real_money_approved":False, "analysis_package_eligible":False, "archive_sha256":raw_sha, "saved_at_utc":d["kayit_zamani_utc"], "budget_tl":budget, "unit_price_tl":price, "column_limit":cap, "boost":bool(boost), "source_timing":"ARCHIVE_PRE_KICKOFF_TIMESTAMPS_CONSISTENT_NOT_AUTHENTICATED", "A03_live":"BLOCKED_HISTORICAL_MODE", "A04_archive":"PASS_TIMESTAMP_CONSISTENCY_ONLY", "packages":{}, "unavailable":[], "notes":["Sonuçlar optimizasyona verilmedi; API çağrısı yok.", "Tarihsel yeniden hesaplama; maç öncesi üretilmiş yeni tahmin değildir.", "Hedefler farklıysa maliyet kıyası aynı kapsam anlamına gelmez."]}
     try:
         r = v20_otopilot_calistir(v, cap, opts["v20_otopilot_tarz"], halk_map=hm, halk_ctx=hc, kolon_fiyati=price, kilitli_secimler=locks["kilitli_secimler"], g0_aktif=opts["v21_oto_g0_toggle"], butce_yukselt_aktif=bool(boost), zorunlu_g0_ids=locks["zorunlu_g0_ids"])
     except RuntimeError as e:
         if not str(e).startswith("Bu bütçe ve kesin banko"):
             raise
-        report["unavailable"] = [14,13,12]; report["search_note"] = str(e); return report
+        report["unavailable"] = [14,13,12]; report["search_note"] = str(e); report["unavailable_reason"] = "SEARCH_NO_FEASIBLE_CANDIDATE_FOUND_NOT_INFEASIBILITY_PROOF"; return report
     for g,p in r["paketler"].items():
         a = np.asarray(p["garanti"])
         audit = p["v22_denetim"]
@@ -5962,11 +6207,17 @@ def v221_replay_report(d, raw_sha, boost=False):
             raise ValueError("Tarihsel bağımsız kontrol başarısız.")
         report["packages"][str(g)] = {"columns":len(a),"cost_tl":float(Decimal(len(a))*Decimal(str(price))),"base_columns":len(base),"added_columns":len(a)-len(base),"audit":audit,"minimum":p["v22_minimum"],"old_columns":len((d.get("v20_otopilot_paketler") or {}).get(str(g),{}).get("garanti",[]))}
     report["unavailable"] = [g for g in (14,13,12) if str(g) not in report["packages"]]
+    report["unavailable_reason"] = "SEARCH_NO_FEASIBLE_CANDIDATE_FOUND_NOT_INFEASIBILITY_PROOF"
+    for g,p in r["paketler"].items():
+        try:
+            report["packages"][str(g)]["independent_audit"] = v222_independent(p,g,d)
+        except (ValueError, MemoryError, KeyError, TypeError) as e:
+            report["packages"][str(g)]["independent_audit"] = {"status":"NOT_VERIFIED","reason":str(e)}
     return report
 
 
 if v221_historical:
-    st.title("v22.1.1 — Tarihsel test / dondurulmuş veri")
+    st.title("v22.2 — Tarihsel test / dondurulmuş veri")
     st.warning("Yalnız geçmiş inceleme. API yenileme, canlı onay, kupon TXT/ZIP dışa aktarımı ve ödeme yok.")
     f = st.file_uploader("Orijinal maç öncesi JSON yedeği", type=["json"], key="v221_archive")
     if f is not None:
@@ -5983,13 +6234,38 @@ if v221_historical:
             if rr and rr[0] == sha:
                 report = rr[1]
                 st.dataframe(pd.DataFrame([{"Hedef":g,"Kolon":p["columns"],"Maliyet (TL)":p["cost_tl"],"Banko":p["audit"]["gercek_banko"],"Filtreli %":p["audit"]["filtreli_kapsama"],"Ham %":p["audit"]["ham_kapsama"]} for g,p in report["packages"].items()]), use_container_width=True)
+                for _gg,_pp in report["packages"].items():
+                    _aa=_pp.get("independent_audit",{})
+                    if _aa.get("status")=="PASS_INDEPENDENT_EXACT_COUNTS":
+                        st.success(f"{_gg}G: Bağımsız sayım eşleşti; eski hedef: {_aa['legacy_comparison']['status']}; minimum ispatı: {_aa['minimum_independently_proved']}")
+                    else: st.warning(f"{_gg}G bağımsız denetim doğrulanamadı: {_aa.get('reason','belirsiz')}")
                 if report["unavailable"]: st.info(f"Aday bulunamayan hedefler: {report['unavailable']}. İmkânsızlık ispatı değildir.")
-                st.download_button("Tarihsel denetim raporu JSON", json.dumps(report, ensure_ascii=False, indent=2), file_name="SPOR_TOTO_V2211_TARIHSEL_DENETIM.json", mime="application/json")
+                st.download_button("Tarihsel denetim raporu JSON", json.dumps(report, ensure_ascii=False, indent=2), file_name="SPOR_TOTO_V222_TARIHSEL_DENETIM.json", mime="application/json")
         except Exception as e:
             st.error(f"Tarihsel test reddedildi: {e}")
+    with st.expander("Maç öncesi analiz kaydını sonuçlarla değerlendir (isteğe bağlı)"):
+        st.caption("Yerel SHA-256 değişiklik denetimidir; bağımsız zaman damgası veya resmî sonuç doğrulaması değildir.")
+        rf=st.file_uploader("v22.2 maç öncesi analiz kaydı",type=["json"],key="v222_record_file")
+        if rf is not None:
+            try:
+                rec=json.loads(rf.getvalue().decode("utf-8-sig"))
+                if v222_payload_sha(rec["payload"])!=rec.get("payload_sha256"): raise ValueError("Kayıt özeti farklı.")
+                st.dataframe(pd.DataFrame(rec["payload"]["matches"]),use_container_width=True)
+                out=st.text_input("Maç sırasıyla gerçekleşen 15 sonuç (1/X/2)",key="v222_outcomes")
+                outcome="".join(out.upper().split())
+                score_key=(rec["payload_sha256"],outcome)
+                if st.button("Kayıtlı tahmini değerlendir",key="v222_score"):
+                    st.session_state.pop("v222_score_result",None)
+                    st.session_state["v222_score_result"]=(score_key,v222_score_record(rec,outcome))
+                score_saved=st.session_state.get("v222_score_result")
+                if score_saved and score_saved[0]==score_key:
+                    score=score_saved[1]
+                    st.json(score)
+                    st.download_button("Sonuç değerlendirme JSON",json.dumps(score,ensure_ascii=False,indent=2),file_name="SPOR_TOTO_V222_PERFORMANS.json",mime="application/json")
+            except Exception as e: st.error(f"Kayıt değerlendirilemedi: {e}")
     st.stop()
 
-st.markdown("### 🏆 Spor Toto AI Pro v22.1.1 — Exact Minimum Cost & Banko Risk Control" if otopilot_modu else "### 🏆 Spor Toto AI Pro v22.1.1 — Uzman Modu (eski motor)")
+st.markdown("### 🏆 Spor Toto AI Pro v22.2 — Exact Minimum Cost & Banko Risk Control" if otopilot_modu else "### 🏆 Spor Toto AI Pro v22.2 — Uzman Modu (eski motor)")
 _secili = len(st.session_state.secilen_15_mac)
 _analiz_var = st.session_state.analiz_verisi is not None
 _kolon_var = st.session_state.uretilen_kuponlar is not None and len(st.session_state.uretilen_kuponlar) > 0
@@ -6896,6 +7172,23 @@ with tab_uretim:
                     _maliyet_o = Decimal(len(_gar_o)) * Decimal(str(kolon_fiyati))
                     _bakiye_o = Decimal(str(hedef_butce_tl)) - _maliyet_o
 
+                    with st.expander("v22.2 — Bağımsız denetim ve maç öncesi analiz kaydı"):
+                        st.caption("Yalnız performans ölçümü. Canlı oynama onayı değildir; yerel kayıt bağımsız zaman damgası değildir.")
+                        _v222_p = (st.session_state.get("v20_otopilot_paketler") or {}).get(int(garanti_derecesi))
+                        if _v222_p is not None:
+                            if st.button("Bağımsız matematik denetimini çalıştır",key="v222_audit_live"):
+                                try: st.json(v222_independent(_v222_p,int(garanti_derecesi)))
+                                except Exception as e: st.error(f"Bağımsız denetim doğrulanamadı: {e}")
+                            if st.button("Maç öncesi analiz kaydı oluştur",key="v222_record_live"):
+                                try:
+                                    if not np.array_equal(np.asarray(_v222_p["garanti"]),np.asarray(_gar_o)): raise ValueError("Aktif paket farklı.")
+                                    _record=v222_create_record(st.session_state.secilen_15_mac,st.session_state.analiz_verisi,_v222_p,int(garanti_derecesi),hedef_butce_tl,kolon_fiyati)
+                                    st.session_state["v222_record"] = (_guncel_o_imza,_record)
+                                except Exception as e: st.error(f"Kayıt oluşturulamadı: {e}")
+                            _rec22=st.session_state.get("v222_record")
+                            if _rec22 and _rec22[0]==_guncel_o_imza and _rec22[1]["payload"]["columns_sha256"]==v222_sha(v222_rows(_gar_o)):
+                                st.download_button("Maç öncesi analiz kaydını indir (JSON)",json.dumps(_rec22[1],ensure_ascii=False,indent=2),file_name="SPOR_TOTO_V222_PREMATCH_ANALIZ.json",mime="application/json",key="v222_record_download")
+
                     st.markdown("#### 🏆 3'lü Otopilot Karar Paneli — 14 / 13 / 12 Garanti Seçimi")
                     st.info(f"**Bülten Teşhisi:** {_tes_o['sinif']}  •  Ort. Favori: **%{_tes_o['ort_fav']}** | Net Favori: **{_tes_o['net_fav']}** | Ortada Maç: **{_tes_o['ortada']}**")
                     if _tes_o.get("eksik_buro_maclar"):
@@ -6994,7 +7287,7 @@ with tab_uretim:
                     _paketler_o = st.session_state.get("v20_otopilot_paketler") or {}
                     _mevcut_tiers = [g for g in (14, 13, 12) if g in _paketler_o]
                     if len(_mevcut_tiers) >= 1:
-                        st.caption("v22.1.1: 14G en çok 4, 13G/12G en çok 3 gerçek banko. Yüzdeler filtreli hedef içindir; gerçek sonuç garantisi değildir.")
+                        st.caption("v22.2: 14G en çok 4, 13G/12G en çok 3 gerçek banko. Yüzdeler filtreli hedef içindir; gerçek sonuç garantisi değildir.")
                         _eksik22 = [str(g) for g in (14, 13, 12) if g not in _mevcut_tiers]
                         if _eksik22: st.warning("Bu koşullarda doğrulanmış paket bulunamadı: " + ", ".join(_eksik22) + " hedef. Bütçe veya banko sınırı otomatik aşılmadı.")
                         _onerilen_g_o = int(_oto_rep.get("onerilen_garanti", _ozet_o["garanti_derecesi"]))
