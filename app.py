@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v22.1 — Exact Minimum Cost & Banko Risk Control",
+    page_title="Spor Toto AI Pro v22.1.1 — Exact Minimum Cost & Banko Risk Control",
     page_icon="🏆",
     layout="wide"
 )
@@ -70,7 +70,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- HTML KULLANIM KILAVUZU ---
-KULLANIM_KILAVUZU_HTML = "<!doctype html><html lang='tr'><head><meta charset='utf-8'><title>Spor Toto AI Pro v22.1</title><style>body{max-width:760px;margin:48px auto;font:17px/1.65 system-ui,Arial;color:#243044;padding:0 20px}h1{color:#14375b}li{margin-bottom:10px}.note{padding:12px 16px;border-left:4px solid #2563eb;background:#f5f8ff}</style></head><body><h1>SPOR TOTO AI PRO v22.1 — EXACT MINIMUM COST &amp; BANKO RISK CONTROL</h1><p>v22.1: Otopilot 14G/13G/12G için gerçek banko tavanı 4/3/3; sabit hedefte minimum kolon araması, ham ve filtreli kapsama ayrı raporlanır; bütçe doldurma varsayılan kapalı. Uzman modu önceki motoru kullanır. Önceki v21.4 yükseltmeleri: (1) <b>Keskin Büro Oranı Önceliği</b> (3+ Avrupa bürosu varsa kaba API tahminini karıştırmaz; bürosu eksik maçı anında alarm verir), (2) <b>Dinamik Favori-Duyarlı Tuzak &amp; Tek Maçlık Ters Favori Alarmı</b> (gerçek kırılgan tuzaklarla doğal popüler favorileri ayırır, 1 maçlık ev/deplasman kaymasını bile yakalar), (3) <b>Kolon Yoğunluğu &amp; 14+ Dengeli Otopilot Puanlama</b> (aşırı seyrek 12G yanlılığını giderir), (4) <b>Banko Korumalı Akıllı Takas</b> (ham tavan engeline takılmadan riskli bankoyu çifteye çevirir) ve (5) <b>Tutarlı Efektif Çekirdek Riski Göstergesi</b>.</p><ol><li>Sol menüde <b>🟢 Otopilot</b> modunu, API anahtarınızı ve bütçenizi belirleyin.</li><li><b>ADIM 1:</b> Bülten günlerini yükleyip resmî 15 maçı seçin ve sırayı onaylayın.</li><li><b>ADIM 2 (İsteğe Bağlı):</b> Halk yüzdesi ve İddaa oranlarını satır–maç önizlemesiyle doğrulayın; büro oranı eksik uyarısı çıkan maçlara İddaa oranı girin.</li><li><b>ADIM 3:</b> <b>🚀 TEK TIKLA 3'LÜ OTOPİLOTU BAŞLAT</b> düğmesine basın; 14/13/12 Garanti kartlarında Kolon Yoğunluğu ve Efektif Çekirdek Riskini görerek seçin.</li><li><b>ADIM 4</b>'te A01–A10 denetimli TXT/ZIP dosyalarınızı indirin.</li></ol><p class='note'><b>Önemli:</b> Kapsama, simülasyon ve sigorta hesapları tanımlı varsayımlara dayalı analiz araçlarıdır; gerçek maç sonucu veya kazanç garantisi yoktur.</p></body></html>"
+KULLANIM_KILAVUZU_HTML = "<!doctype html><html lang='tr'><head><meta charset='utf-8'><title>Spor Toto AI Pro v22.1.1</title><style>body{max-width:760px;margin:48px auto;font:17px/1.65 system-ui,Arial;color:#243044;padding:0 20px}h1{color:#14375b}li{margin-bottom:10px}.note{padding:12px 16px;border-left:4px solid #2563eb;background:#f5f8ff}</style></head><body><h1>SPOR TOTO AI PRO v22.1.1 — EXACT MINIMUM COST &amp; BANKO RISK CONTROL</h1><p>v22.1.1: Otopilot 14G/13G/12G için gerçek banko tavanı 4/3/3; sabit hedefte minimum kolon araması, ham ve filtreli kapsama ayrı raporlanır; bütçe doldurma varsayılan kapalı. Uzman modu önceki motoru kullanır. Önceki v21.4 yükseltmeleri: (1) <b>Keskin Büro Oranı Önceliği</b> (3+ Avrupa bürosu varsa kaba API tahminini karıştırmaz; bürosu eksik maçı anında alarm verir), (2) <b>Dinamik Favori-Duyarlı Tuzak &amp; Tek Maçlık Ters Favori Alarmı</b> (gerçek kırılgan tuzaklarla doğal popüler favorileri ayırır, 1 maçlık ev/deplasman kaymasını bile yakalar), (3) <b>Kolon Yoğunluğu &amp; 14+ Dengeli Otopilot Puanlama</b> (aşırı seyrek 12G yanlılığını giderir), (4) <b>Banko Korumalı Akıllı Takas</b> (ham tavan engeline takılmadan riskli bankoyu çifteye çevirir) ve (5) <b>Tutarlı Efektif Çekirdek Riski Göstergesi</b>.</p><ol><li>Sol menüde <b>🟢 Otopilot</b> modunu, API anahtarınızı ve bütçenizi belirleyin.</li><li><b>ADIM 1:</b> Bülten günlerini yükleyip resmî 15 maçı seçin ve sırayı onaylayın.</li><li><b>ADIM 2 (İsteğe Bağlı):</b> Halk yüzdesi ve İddaa oranlarını satır–maç önizlemesiyle doğrulayın; büro oranı eksik uyarısı çıkan maçlara İddaa oranı girin.</li><li><b>ADIM 3:</b> <b>🚀 TEK TIKLA 3'LÜ OTOPİLOTU BAŞLAT</b> düğmesine basın; 14/13/12 Garanti kartlarında Kolon Yoğunluğu ve Efektif Çekirdek Riskini görerek seçin.</li><li><b>ADIM 4</b>'te A01–A10 denetimli TXT/ZIP dosyalarınızı indirin.</li></ol><p class='note'><b>Önemli:</b> Kapsama, simülasyon ve sigorta hesapları tanımlı varsayımlara dayalı analiz araçlarıdır; gerçek maç sonucu veya kazanç garantisi yoktur.</p></body></html>"
 
 # --- SESSION STATE BAŞLATMA ---
 varsayilan_state = {
@@ -319,9 +319,17 @@ if isinstance(_v221_pending, dict):
         st.session_state[_key] = _val
 v221_historical = st.sidebar.radio("İşlem türü", ["Normal kullanım", "Tarihsel test (yalnız analiz)"], key="v221_mode") == "Tarihsel test (yalnız analiz)"
 
+# v22.1.1: Historical replay does not instantiate the normal sidebar.
+# Initialize the same risk thresholds used by the normal Otopilot, without
+# consulting any stale live widgets or calling the API.
+if v221_historical:
+    risk_banko_p = int(V20_VARSAYILAN_OTOPILOT_AYAR["risk_banko_p"])
+    risk_gap = int(V20_VARSAYILAN_OTOPILOT_AYAR["risk_gap"])
+    risk_spread = float(V20_VARSAYILAN_OTOPILOT_AYAR["risk_spread"])
+
 if not v221_historical:
     with st.sidebar:
-        st.markdown("## 🏆 Spor Toto AI v22.1")
+        st.markdown("## 🏆 Spor Toto AI v22.1.1")
         st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
         st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
@@ -694,7 +702,7 @@ if not v221_historical:
                 "Bütçe koruması için gelişmiş ayarlardaki analiz iznini kapatın."
             )
 
-        with st.expander("💾 Oturumu kaydet / geri yükle (v22.1 Tam Yedek)", expanded=False):
+        with st.expander("💾 Oturumu kaydet / geri yükle (v22.1.1 Tam Yedek)", expanded=False):
             st.markdown("---")
             st.markdown("### 💾 4. Haftalık Bülten & Otopilot Tam Yedeği")
             if st.session_state.analiz_verisi is not None:
@@ -710,7 +718,7 @@ if not v221_historical:
                             _p_copy["garanti"] = _p_copy["garanti"].tolist()
                         _ser_paketler[str(_gk)] = _p_copy
                 yedek_paket = {
-                    "versiyon": "22.1",
+                    "versiyon": "22.1.1",
                     "kayit_zamani_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                     "hedef_butce_tl": float(hedef_butce_tl),
                     "kolon_fiyati": float(kolon_fiyati),
@@ -754,7 +762,7 @@ if not v221_historical:
 
             if st.session_state.get('v172_restore_notice'):
                 st.info(st.session_state.v172_restore_notice)
-            yuklenen_oturum = st.file_uploader("📂 Kayıtlı Oturumu Yükle (.JSON — v22.1 / v22.0 / v21.4 / v21.3 / v21.2 / v19.0 uyumlu):", type=["json"])
+            yuklenen_oturum = st.file_uploader("📂 Kayıtlı Oturumu Yükle (.JSON — v22.1.1 / v22.1 / v22.0 / v21.4 / v21.3 / v21.2 / v19.0 uyumlu):", type=["json"])
             if yuklenen_oturum is not None:
                 if st.button("♻️ Oturumu Geri Yükle", use_container_width=True):
                     try:
@@ -3543,7 +3551,7 @@ def _cekirdek_hata_riski_hesapla_v211(veriler, sablon, g0_idx_list=None, g0_max_
 
 
 # ==============================================================================
-# v22.1 — Sabit hedef evreni / minimum maliyet denetimi
+# v22.1.1 — Sabit hedef evreni / minimum maliyet denetimi
 # ==============================================================================
 V22_BANKO_TAVAN = {14: 4, 13: 3, 12: 3}
 
@@ -5888,7 +5896,7 @@ def v18_zip_kontrol(zip_bytes, skip_recount=False):
             'txt_sha256':m['txt_sha256'],'matches':len(m['matches']),
             'analyzed_at':report.get('checked_at_utc')}
 
-# v22.1 — replay runs in an isolated UI, never alters the live session.
+# v22.1.1 — replay runs in an isolated UI, never alters the live session.
 def v221_snapshot_issues(maclar, tahminler, saved_at=None):
     issues = []
     try:
@@ -5937,7 +5945,7 @@ def v221_replay_report(d, raw_sha, boost=False):
     hm, bad, hc = tablo_halk_verisi_derle_v191(df) if d.get("v20_otopilot_halk_raw") else ({}, [], None)
     if bad: raise ValueError("Arşiv halk yüzdeleri geçersiz: " + ", ".join(bad))
     locks = kilit_coz_detayli_v213(d.get("v21_mac_kilitleri_map") or {}, mac, veriler=v, halk_map=hm, kilit_kalkani_aktif=opts["v213_oto_kilit_kalkan_toggle"], hedef_kolon=cap)
-    report = {"version":"22.1", "scope":"HISTORICAL_ANALYSIS_ONLY", "real_money_approved":False, "analysis_package_eligible":False, "archive_sha256":raw_sha, "saved_at_utc":d["kayit_zamani_utc"], "budget_tl":budget, "unit_price_tl":price, "column_limit":cap, "boost":bool(boost), "source_timing":"ARCHIVE_PRE_KICKOFF_TIMESTAMPS_CONSISTENT_NOT_AUTHENTICATED", "A03_live":"BLOCKED_HISTORICAL_MODE", "A04_archive":"PASS_TIMESTAMP_CONSISTENCY_ONLY", "packages":{}, "unavailable":[], "notes":["Sonuçlar optimizasyona verilmedi; API çağrısı yok.", "Tarihsel yeniden hesaplama; maç öncesi üretilmiş yeni tahmin değildir.", "Hedefler farklıysa maliyet kıyası aynı kapsam anlamına gelmez."]}
+    report = {"version":"22.1.1", "scope":"HISTORICAL_ANALYSIS_ONLY", "real_money_approved":False, "analysis_package_eligible":False, "archive_sha256":raw_sha, "saved_at_utc":d["kayit_zamani_utc"], "budget_tl":budget, "unit_price_tl":price, "column_limit":cap, "boost":bool(boost), "source_timing":"ARCHIVE_PRE_KICKOFF_TIMESTAMPS_CONSISTENT_NOT_AUTHENTICATED", "A03_live":"BLOCKED_HISTORICAL_MODE", "A04_archive":"PASS_TIMESTAMP_CONSISTENCY_ONLY", "packages":{}, "unavailable":[], "notes":["Sonuçlar optimizasyona verilmedi; API çağrısı yok.", "Tarihsel yeniden hesaplama; maç öncesi üretilmiş yeni tahmin değildir.", "Hedefler farklıysa maliyet kıyası aynı kapsam anlamına gelmez."]}
     try:
         r = v20_otopilot_calistir(v, cap, opts["v20_otopilot_tarz"], halk_map=hm, halk_ctx=hc, kolon_fiyati=price, kilitli_secimler=locks["kilitli_secimler"], g0_aktif=opts["v21_oto_g0_toggle"], butce_yukselt_aktif=bool(boost), zorunlu_g0_ids=locks["zorunlu_g0_ids"])
     except RuntimeError as e:
@@ -5958,7 +5966,7 @@ def v221_replay_report(d, raw_sha, boost=False):
 
 
 if v221_historical:
-    st.title("v22.1 — Tarihsel test / dondurulmuş veri")
+    st.title("v22.1.1 — Tarihsel test / dondurulmuş veri")
     st.warning("Yalnız geçmiş inceleme. API yenileme, canlı onay, kupon TXT/ZIP dışa aktarımı ve ödeme yok.")
     f = st.file_uploader("Orijinal maç öncesi JSON yedeği", type=["json"], key="v221_archive")
     if f is not None:
@@ -5976,12 +5984,12 @@ if v221_historical:
                 report = rr[1]
                 st.dataframe(pd.DataFrame([{"Hedef":g,"Kolon":p["columns"],"Maliyet (TL)":p["cost_tl"],"Banko":p["audit"]["gercek_banko"],"Filtreli %":p["audit"]["filtreli_kapsama"],"Ham %":p["audit"]["ham_kapsama"]} for g,p in report["packages"].items()]), use_container_width=True)
                 if report["unavailable"]: st.info(f"Aday bulunamayan hedefler: {report['unavailable']}. İmkânsızlık ispatı değildir.")
-                st.download_button("Tarihsel denetim raporu JSON", json.dumps(report, ensure_ascii=False, indent=2), file_name="SPOR_TOTO_V221_TARIHSEL_DENETIM.json", mime="application/json")
+                st.download_button("Tarihsel denetim raporu JSON", json.dumps(report, ensure_ascii=False, indent=2), file_name="SPOR_TOTO_V2211_TARIHSEL_DENETIM.json", mime="application/json")
         except Exception as e:
             st.error(f"Tarihsel test reddedildi: {e}")
     st.stop()
 
-st.markdown("### 🏆 Spor Toto AI Pro v22.1 — Exact Minimum Cost & Banko Risk Control" if otopilot_modu else "### 🏆 Spor Toto AI Pro v22.1 — Uzman Modu (eski motor)")
+st.markdown("### 🏆 Spor Toto AI Pro v22.1.1 — Exact Minimum Cost & Banko Risk Control" if otopilot_modu else "### 🏆 Spor Toto AI Pro v22.1.1 — Uzman Modu (eski motor)")
 _secili = len(st.session_state.secilen_15_mac)
 _analiz_var = st.session_state.analiz_verisi is not None
 _kolon_var = st.session_state.uretilen_kuponlar is not None and len(st.session_state.uretilen_kuponlar) > 0
@@ -6986,7 +6994,7 @@ with tab_uretim:
                     _paketler_o = st.session_state.get("v20_otopilot_paketler") or {}
                     _mevcut_tiers = [g for g in (14, 13, 12) if g in _paketler_o]
                     if len(_mevcut_tiers) >= 1:
-                        st.caption("v22.1: 14G en çok 4, 13G/12G en çok 3 gerçek banko. Yüzdeler filtreli hedef içindir; gerçek sonuç garantisi değildir.")
+                        st.caption("v22.1.1: 14G en çok 4, 13G/12G en çok 3 gerçek banko. Yüzdeler filtreli hedef içindir; gerçek sonuç garantisi değildir.")
                         _eksik22 = [str(g) for g in (14, 13, 12) if g not in _mevcut_tiers]
                         if _eksik22: st.warning("Bu koşullarda doğrulanmış paket bulunamadı: " + ", ".join(_eksik22) + " hedef. Bütçe veya banko sınırı otomatik aşılmadı.")
                         _onerilen_g_o = int(_oto_rep.get("onerilen_garanti", _ozet_o["garanti_derecesi"]))
