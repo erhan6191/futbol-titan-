@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v22.0 — Exact Minimum Cost & Banko Risk Control",
+    page_title="Spor Toto AI Pro v22.1 — Exact Minimum Cost & Banko Risk Control",
     page_icon="🏆",
     layout="wide"
 )
@@ -70,7 +70,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- HTML KULLANIM KILAVUZU ---
-KULLANIM_KILAVUZU_HTML = "<!doctype html><html lang='tr'><head><meta charset='utf-8'><title>Spor Toto AI Pro v22.0</title><style>body{max-width:760px;margin:48px auto;font:17px/1.65 system-ui,Arial;color:#243044;padding:0 20px}h1{color:#14375b}li{margin-bottom:10px}.note{padding:12px 16px;border-left:4px solid #2563eb;background:#f5f8ff}</style></head><body><h1>SPOR TOTO AI PRO v22.0 — EXACT MINIMUM COST &amp; BANKO RISK CONTROL</h1><p>v22.0: Otopilot 14G/13G/12G için gerçek banko tavanı 4/3/3; sabit hedefte minimum kolon araması, ham ve filtreli kapsama ayrı raporlanır; bütçe doldurma varsayılan kapalı. Uzman modu önceki motoru kullanır. Önceki v21.4 yükseltmeleri: (1) <b>Keskin Büro Oranı Önceliği</b> (3+ Avrupa bürosu varsa kaba API tahminini karıştırmaz; bürosu eksik maçı anında alarm verir), (2) <b>Dinamik Favori-Duyarlı Tuzak &amp; Tek Maçlık Ters Favori Alarmı</b> (gerçek kırılgan tuzaklarla doğal popüler favorileri ayırır, 1 maçlık ev/deplasman kaymasını bile yakalar), (3) <b>Kolon Yoğunluğu &amp; 14+ Dengeli Otopilot Puanlama</b> (aşırı seyrek 12G yanlılığını giderir), (4) <b>Banko Korumalı Akıllı Takas</b> (ham tavan engeline takılmadan riskli bankoyu çifteye çevirir) ve (5) <b>Tutarlı Efektif Çekirdek Riski Göstergesi</b>.</p><ol><li>Sol menüde <b>🟢 Otopilot</b> modunu, API anahtarınızı ve bütçenizi belirleyin.</li><li><b>ADIM 1:</b> Bülten günlerini yükleyip resmî 15 maçı seçin ve sırayı onaylayın.</li><li><b>ADIM 2 (İsteğe Bağlı):</b> Halk yüzdesi ve İddaa oranlarını satır–maç önizlemesiyle doğrulayın; büro oranı eksik uyarısı çıkan maçlara İddaa oranı girin.</li><li><b>ADIM 3:</b> <b>🚀 TEK TIKLA 3'LÜ OTOPİLOTU BAŞLAT</b> düğmesine basın; 14/13/12 Garanti kartlarında Kolon Yoğunluğu ve Efektif Çekirdek Riskini görerek seçin.</li><li><b>ADIM 4</b>'te A01–A10 denetimli TXT/ZIP dosyalarınızı indirin.</li></ol><p class='note'><b>Önemli:</b> Kapsama, simülasyon ve sigorta hesapları tanımlı varsayımlara dayalı analiz araçlarıdır; gerçek maç sonucu veya kazanç garantisi yoktur.</p></body></html>"
+KULLANIM_KILAVUZU_HTML = "<!doctype html><html lang='tr'><head><meta charset='utf-8'><title>Spor Toto AI Pro v22.1</title><style>body{max-width:760px;margin:48px auto;font:17px/1.65 system-ui,Arial;color:#243044;padding:0 20px}h1{color:#14375b}li{margin-bottom:10px}.note{padding:12px 16px;border-left:4px solid #2563eb;background:#f5f8ff}</style></head><body><h1>SPOR TOTO AI PRO v22.1 — EXACT MINIMUM COST &amp; BANKO RISK CONTROL</h1><p>v22.1: Otopilot 14G/13G/12G için gerçek banko tavanı 4/3/3; sabit hedefte minimum kolon araması, ham ve filtreli kapsama ayrı raporlanır; bütçe doldurma varsayılan kapalı. Uzman modu önceki motoru kullanır. Önceki v21.4 yükseltmeleri: (1) <b>Keskin Büro Oranı Önceliği</b> (3+ Avrupa bürosu varsa kaba API tahminini karıştırmaz; bürosu eksik maçı anında alarm verir), (2) <b>Dinamik Favori-Duyarlı Tuzak &amp; Tek Maçlık Ters Favori Alarmı</b> (gerçek kırılgan tuzaklarla doğal popüler favorileri ayırır, 1 maçlık ev/deplasman kaymasını bile yakalar), (3) <b>Kolon Yoğunluğu &amp; 14+ Dengeli Otopilot Puanlama</b> (aşırı seyrek 12G yanlılığını giderir), (4) <b>Banko Korumalı Akıllı Takas</b> (ham tavan engeline takılmadan riskli bankoyu çifteye çevirir) ve (5) <b>Tutarlı Efektif Çekirdek Riski Göstergesi</b>.</p><ol><li>Sol menüde <b>🟢 Otopilot</b> modunu, API anahtarınızı ve bütçenizi belirleyin.</li><li><b>ADIM 1:</b> Bülten günlerini yükleyip resmî 15 maçı seçin ve sırayı onaylayın.</li><li><b>ADIM 2 (İsteğe Bağlı):</b> Halk yüzdesi ve İddaa oranlarını satır–maç önizlemesiyle doğrulayın; büro oranı eksik uyarısı çıkan maçlara İddaa oranı girin.</li><li><b>ADIM 3:</b> <b>🚀 TEK TIKLA 3'LÜ OTOPİLOTU BAŞLAT</b> düğmesine basın; 14/13/12 Garanti kartlarında Kolon Yoğunluğu ve Efektif Çekirdek Riskini görerek seçin.</li><li><b>ADIM 4</b>'te A01–A10 denetimli TXT/ZIP dosyalarınızı indirin.</li></ol><p class='note'><b>Önemli:</b> Kapsama, simülasyon ve sigorta hesapları tanımlı varsayımlara dayalı analiz araçlarıdır; gerçek maç sonucu veya kazanç garantisi yoktur.</p></body></html>"
 
 # --- SESSION STATE BAŞLATMA ---
 varsayilan_state = {
@@ -97,7 +97,7 @@ varsayilan_state = {
     "canli_sonuclar_baz": ["⏳ Bekliyor"] * 15,
     "canli_skor_metni": ["-"] * 15,
     "kalan_kota": "Bilinmiyor",
-    "sema_versiyonu": "22.0",
+    "sema_versiyonu": "22.1",
     "v211_ham_analiz_verisi": None,
     "v212_yedek_takip_modu": False,
     "v213_kilit_versiyon": 0,
@@ -121,7 +121,7 @@ for anahtar, deger in varsayilan_state.items():
     if anahtar not in st.session_state:
         st.session_state[anahtar] = deger
 
-if st.session_state.get("sema_versiyonu") != "22.0":
+if st.session_state.get("sema_versiyonu") != "22.1":
     st.session_state.uretilen_kuponlar = None
     st.session_state.son_uretim_ozeti = None
     st.session_state.son_param_imzasi = None
@@ -148,7 +148,7 @@ if st.session_state.get("sema_versiyonu") != "22.0":
     st.session_state.v213_kilit_kalkani_aktif = True
     st.session_state.v213_saf_sonuc = None
     st.session_state.v213_delta_raporu = None
-    st.session_state.sema_versiyonu = "22.0"
+    st.session_state.sema_versiyonu = "22.1"
 
 DESTEKLENEN_LIGLER = {
     203: "🇹🇷 Süper Lig", 204: "🇹🇷 1. Lig", 205: "🇹🇷 Türkiye Kupası",
@@ -298,579 +298,604 @@ V20_VARSAYILAN_OTOPILOT_AYAR = {
     "butce_yukselt_aktif": False,
 }
 
-with st.sidebar:
-    st.markdown("## 🏆 Spor Toto AI v22.0")
-    st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
-    st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
+def _v221_restore_widgets_early(d):
+    budget = float(d.get("hedef_butce_tl", 500))
+    unit = float(d.get("kolon_fiyati", 10))
+    if not (math.isfinite(budget) and 0 <= budget <= 500000 and math.isfinite(unit) and unit >= 1):
+        raise ValueError("Yedek bütçe/fiyat sınır dışında.")
+    mode = "🔧 Uzman Modu (Tüm İnce Ayarlar)" if str(d.get("calisma_modu", "")).startswith("🔧") else "🟢 Otopilot (Denetimli)"
+    style = d.get("otopilot_tarz", "🎯 Yüksek İkramiye / Sürpriz (Önerilen)")
+    if style not in ("🎯 Yüksek İkramiye / Sürpriz (Önerilen)", "⚖️ Dengeli Sendika (14 Hedef Öncelikli)"):
+        raise ValueError("Yedek strateji tanınmıyor.")
+    return {"v221_budget": budget, "v221_unit_price": unit, "v20_calisma_modu": mode,
+            "v20_otopilot_tarz": style, "v21_oto_g0_toggle": bool(d.get("g0_aktif", True)),
+            "v21_oto_boost_toggle": bool(d.get("butce_yukselt_aktif", False)),
+            "v213_oto_kilit_kalkan_toggle": bool(d.get("kilit_kalkani_aktif", True))}
 
-    st.download_button(
-        label="📄 Kullanım Kılavuzunu İndir (HTML)",
-        data=KULLANIM_KILAVUZU_HTML.encode("utf-8"),
-        file_name="Spor_Toto_AI_v22_0_Kilavuzu.html",
-        mime="text/html",
-        use_container_width=True
-    )
+# Apply restore values before widgets are instantiated (Streamlit state rules).
+_v221_pending = st.session_state.pop("v221_pending_widgets", None)
+if isinstance(_v221_pending, dict):
+    for _key, _val in _v221_pending.items():
+        st.session_state[_key] = _val
+v221_historical = st.sidebar.radio("İşlem türü", ["Normal kullanım", "Tarihsel test (yalnız analiz)"], key="v221_mode") == "Tarihsel test (yalnız analiz)"
 
-    st.markdown("---")
-    calisma_modu = st.radio(
-        "🧭 Çalışma Modu:",
-        [
-            "🟢 Otopilot (Denetimli)",
-            "🔧 Uzman Modu (Tüm İnce Ayarlar)"
-        ],
-        index=0,
-        key="v20_calisma_modu",
-        help="Otopilot modu: Yalnız bütçe ve tarz seçersiniz; sistem garanti derecesi, banko tavanı, tuzak koruması ve ikramiye filtresini kendi yarıştırıp en iyisini seçer. Uzman modu: Tüm v19.1 ince ayarlarını açar."
-    )
-    otopilot_modu = calisma_modu.startswith("🟢")
+if not v221_historical:
+    with st.sidebar:
+        st.markdown("## 🏆 Spor Toto AI v22.1")
+        st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
+        st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
-    st.markdown("---")
-    st.markdown("### 1) API anahtarınızı girin")
-    api_key = st.text_input("🔑 API-Football Anahtarı:", type="password")
-    if api_key:
-        st.caption(f"📊 Kalan Günlük API Kotası: **{st.session_state.kalan_kota}**")
+        st.download_button(
+            label="📄 Kullanım Kılavuzunu İndir (HTML)",
+            data=KULLANIM_KILAVUZU_HTML.encode("utf-8"),
+            file_name="Spor_Toto_AI_v22_0_Kilavuzu.html",
+            mime="text/html",
+            use_container_width=True
+        )
 
-    st.markdown("---")
-    st.markdown("### 2) Bütçenizi belirleyin")
-    kolon_fiyati = st.number_input("Kolon Birim Fiyatı (TL):", min_value=1.0, value=10.0, step=1.0)
-    hedef_butce_tl = st.number_input(
-        "Toplam Bütçem / Üst Sınır (TL):",
-        min_value=0.0, max_value=500000.0, value=5000.0, step=100.0,
-        help="Varsayılan 5.000 TL (500 kolon), 3–4 banko + 5–6 kapalı maçla 13/14 kapsama için dengeli başlangıç noktasıdır. Dilediğiniz gibi değiştirebilirsiniz."
-    )
-    hedef_kolon_sayisi = int(Decimal(str(hedef_butce_tl)) // Decimal(str(kolon_fiyati)))
-    st.caption(f"Bu bütçeyle en fazla **{hedef_kolon_sayisi:,} adet nihai kolon** oluşturulabilir.")
-    _butce_kilit_uyarisi = st.empty()
-
-    if otopilot_modu:
         st.markdown("---")
-        st.markdown("### 3) 🚀 Otopilot Hedef Tarzı")
-        otopilot_tarz = st.radio(
-            "Haftalık Strateji Tarzı:",
+        calisma_modu = st.radio(
+            "🧭 Çalışma Modu:",
             [
-                "🎯 Yüksek İkramiye / Sürpriz (Önerilen)",
-                "⚖️ Dengeli Sendika (14 Hedef Öncelikli)"
+                "🟢 Otopilot (Denetimli)",
+                "🔧 Uzman Modu (Tüm İnce Ayarlar)"
             ],
             index=0,
-            key="v20_otopilot_tarz",
-            help="Yüksek İkramiye: 13 hedef + dar banko + geniş sürpriz kuşatması + ucuz kolon elemesi. Dengeli Sendika: 14 hedef öncelikli daha temkinli kapsama."
+            key="v20_calisma_modu",
+            help="Otopilot modu: Yalnız bütçe ve tarz seçersiniz; sistem garanti derecesi, banko tavanı, tuzak koruması ve ikramiye filtresini kendi yarıştırıp en iyisini seçer. Uzman modu: Tüm v19.1 ince ayarlarını açar."
         )
-        v21_g0_aktif = st.toggle(
-            "🛡️ 1 Hata Toleranslı Çekirdek (G0) Kullan",
-            value=True, key="v21_oto_g0_toggle",
-            help="Katı bankoları tek işarette bırakmak yerine 4–5 sağlam favoriyi çifte açıp 'en fazla 1 hata' şartıyla korur; bir ağır favori patlasa bile 15 şansı yaşar."
-        )
-        v21_butce_yukselt = st.toggle(
-            "📈 İsteğe bağlı üst kademe yoğunlaştırma (tasarrufu azaltabilir)",
-            value=False, key="v21_oto_boost_toggle",
-            help="Kapalıysa aynı hedefi sağlayan daha ucuz çözüm korunur. Açılırsa yalnız mevcut sabit hedef üzerinde ek kolon eklenebilir."
-        )
-        v213_kilit_kalkani_aktif = st.toggle(
-            "🛡️ Kilit Kalkanı (Riskli Bankoları G0 Çifteye Çevir)",
-            value=bool(st.session_state.get("v213_kilit_kalkani_aktif", True)),
-            key="v213_oto_kilit_kalkan_toggle",
-            help="Model %62 altı veya +12p halk tuzaklı bir maçı elinizle Banko kilitlediğinizde, kuponun tek maçtan patlamasını önlemek için o maçı otomatik olarak G0 Çekirdek (Oto Çifte) korumasına alır."
-        )
-        st.session_state.v213_kilit_kalkani_aktif = bool(v213_kilit_kalkani_aktif)
-        st.caption("🛡️ Otopilot; bütçe kilidini, katı filtreyi, G0 çekirdeği, Kilit Kalkanını, 2./3. geçiş yükselticiyi, halk tuzak korumasını ve ikramiye bandını **otomatik yönetir**.")
-
-        # Otopilot aktif ayarını session_state'den bağla (imza tutarlılığı garantisi)
-        _oto_cfg = dict(V20_VARSAYILAN_OTOPILOT_AYAR)
-        if isinstance(st.session_state.get("v20_otopilot_aktif_ayar"), dict):
-            _oto_cfg.update(st.session_state["v20_otopilot_aktif_ayar"])
-        uretim_modu = "Bütçe kontrollü"
-        butce_kilidi_aktif = True
-        max_kolon_limiti = hedef_kolon_sayisi
-        limit_metni = f"En fazla {max_kolon_limiti:,} nihai kolon"
-        butce_dinamik_modu = True
-        butce_sablon_auto = False
-        risk_politikasi = "butce_uyumlu"
-        oyun_profili = otopilot_tarz
-        garanti_derecesi = int(_oto_cfg["garanti_derecesi"])
-        mutlak_sablon_garantisi = bool(_oto_cfg["mutlak_sablon_garantisi"])
-        hibrit_ekonomi_modu = bool(_oto_cfg["hibrit_ekonomi_modu"])
-        hedef_kapsama_orani = float(_oto_cfg["hedef_kapsama_orani"])
-        arsiv_upload = None
-        aninda_otomatik_hesapla = False
-        strateji_modu = str(_oto_cfg["strateji_modu"])
-        v173_opt_in = bool(_oto_cfg["v173_opt_in"])
-        v173_weight = float(_oto_cfg["v173_weight"])
-        risk_banko_p = int(_oto_cfg["risk_banko_p"])
-        risk_gap = int(_oto_cfg["risk_gap"])
-        risk_spread = float(_oto_cfg["risk_spread"])
-        grup_guvence_aktif = bool(_oto_cfg["grup_guvence_aktif"])
-        otonom_grup_limiti = bool(_oto_cfg["otonom_grup_limiti"])
-        g1_manuel, g2_manuel = None, None
-        ortogonal_anahtar_aktif = bool(_oto_cfg["ortogonal_anahtar_aktif"])
-        akilli_merkez = bool(_oto_cfg["akilli_merkez"])
-        arama_derinligi = str(_oto_cfg["arama_derinligi"])
-        log_zarf_aktif = bool(_oto_cfg["log_zarf_aktif"])
-        kademe_filtre_aktif = bool(_oto_cfg["kademe_filtre_aktif"])
-        kati_filtre_kilidi = bool(_oto_cfg["kati_filtre_kilidi"])
-        homojen_bulten = bool(_oto_cfg["homojen_bulten"])
-        entropi_filtresi = bool(_oto_cfg["entropi_filtresi"])
-        tuzak_koruma = bool(_oto_cfg["tuzak_koruma"])
-        benzerlik_elemesi = int(_oto_cfg["benzerlik_elemesi"])
-        ai_filtre_modu = bool(_oto_cfg["ai_filtre_modu"])
-        max_banko_aktif = True
-        max_banko_tavani = _oto_cfg["max_banko_tavani"]
-        surpriz_kapatma_odakli = bool(_oto_cfg["surpriz_kapatma_odakli"])
-        ikramiye_filtre_aktif = bool(_oto_cfg["ikramiye_filtre_aktif"])
-        ikramiye_max_fav = int(_oto_cfg["ikramiye_max_fav"])
-        ikramiye_min_fav_disi = int(_oto_cfg["ikramiye_min_fav_disi"])
-        ikramiye_min_agir_surp = int(_oto_cfg["ikramiye_min_agir_surp"])
-        ikramiye_z_ust_tavan = float(_oto_cfg["ikramiye_z_ust_tavan"])
-        ikramiye_populer_ele_yuzde = int(_oto_cfg["ikramiye_populer_ele_yuzde"])
-        range_1, range_x, range_2 = (3, 10), (1, 7), (1, 8)
-        range_fav, range_plase, range_surpriz = (5, 13), (1, 8), (0, 5)
-        max_ardisik_1, max_ardisik_x, max_ardisik_2 = 6, 4, 4
-        banko_siniri, cifte_sans_siniri = 58, 42
-    else:
-        otopilot_tarz = "🎯 Yüksek İkramiye / Sürpriz (Önerilen)"
-        v21_g0_aktif = False
-        v21_butce_yukselt = False
-        v213_kilit_kalkani_aktif = False
-        butce_dinamik_modu = st.toggle(
-            "🎯 Dinamik bütçe şablonu (risk uyarılı bankoya izin verir)",
-            value=True, key="v19_dinamik_butce_modu",
-            help="Açıksa ham şablon bütçe sınırına göre yeniden optimize edilir; modelin uyardığı bankolar da açıkça bildirilerek seçilebilir. Kapalıysa katı banko vetosu geçerlidir; örneğin 13 riskli maçta 8.192 altı ham şablon mümkün değildir."
-        )
-        butce_sablon_auto = st.toggle(
-            "🔄 Bütçe / fiyat değişince şablonu otomatik yenile",
-            value=True, key="v19_oto_sablon_senkronize",
-            help="Etkin olduğunda bütçe, fiyat veya risk yaklaşımı değiştiğinde şablon yeniden kurulur; önceki hesaplanan kuponlar geçersiz sayılır."
-        )
-        risk_politikasi = "butce_uyumlu" if butce_dinamik_modu else "kati"
-        if butce_dinamik_modu:
-            st.caption("Riskli bankolar **yasaklanmaz**, teşhis alanında uyarılır. Daha temkinli seçim için kapatın.")
+        otopilot_modu = calisma_modu.startswith("🟢")
 
         st.markdown("---")
-        st.markdown("### 3) 🎯 Sürpriz & İkramiye Stratejisi (Uzman)")
-        oyun_profili = st.selectbox(
-            "Hızlı Oyun Profili:",
-            list(V191_PROFILLER.keys()),
-            key="v191_oyun_profili",
-            on_change=_v191_profil_uygula,
-            help="Tek tıkla 13/14/15 hedef, evren tipi, banko tavanı ve ikramiye filtresini dengeler. Alttaki kontrollerden ince ayar yapabilirsiniz."
-        )
-        max_banko_aktif = st.toggle(
-            "🧱 Banko Sayısı Tavanı (aşırı bankoyu engelle)",
-            key="v191_max_banko_aktif",
-            help="Otomatik şablon kurucunun 6-8 banko yığmasını engeller; kalan bütçeyi sürprizli maçları kapatmaya ayırır."
-        )
-        if max_banko_aktif:
-            max_banko_tavani = st.slider(
-                "Maksimum Banko Adedi:",
-                0, 8,
-                key="v191_max_banko_tavani",
-                help="Öneri: 13-14 hedefte 2-4 banko. Daha az banko = sürprizli haftalarda şablonun içinde kalma şansının artması."
-            )
-        else:
-            max_banko_tavani = None
-        surpriz_kapatma_odakli = st.toggle(
-            "🌪️ Sürpriz Potansiyelli Maçları Otomatik Kapat",
-            key="v191_surpriz_kapatma_odakli",
-            help="Entropisi, beraberlik gücü, piyasa sapması ve (varsa) halk tuzak farkı yüksek maçlara otomatik 1-X-2 önceliği verir."
-        )
-        ikramiye_filtre_aktif = st.toggle(
-            "💎 İkramiye Bandı Filtresi (ucuz/kolay kolonları ele)",
-            key="v191_ikramiye_filtre_aktif",
-            help="Herkesin bildiği 0 sürprizli/aşırı favorili ucuz kolonları çöpe atar; bütçeyi para veren sürpriz bandına odaklar. Filtreli Evren'de etkilidir."
-        )
-        if ikramiye_filtre_aktif:
-            with st.expander("💎 İkramiye Bandı İnce Ayarları", expanded=False):
-                ikramiye_max_fav = st.slider(
-                    "Maks. 1. Tercih (Favori) Tavanı:", 5, 15,
-                    key="v191_ikramiye_max_fav",
-                    help="Örn. 10 seçilirse 11+ favorili ucuz kolonlar elenir."
-                )
-                ikramiye_min_fav_disi = st.slider(
-                    "Min. Favori Dışı (Plase + Sürpriz):", 0, 10,
-                    key="v191_ikramiye_min_fav_disi",
-                    help="En az bu kadar maçta favori dışı sonuç gelsin."
-                )
-                ikramiye_min_agir_surp = st.slider(
-                    "Min. 3. Tercih (Ağır Sürpriz):", 0, 5,
-                    key="v191_ikramiye_min_agir_surp",
-                    help="En az bu kadar 3. ihtimal ağır sürpriz (şablonda kapalı maç sayısı kadar uygulanır)."
-                )
-                ikramiye_z_ust_tavan = st.slider(
-                    "Asimetrik Kolaylık Tavanı (Üst Z-Skoru):", 0.20, 2.25, step=0.05,
-                    key="v191_ikramiye_z_ust_tavan",
-                    help="Düşük değer (0.75-1.00) çok kolay/yüksek olasılıklı ucuz kolonları sert biçimde keser."
-                )
-                ikramiye_populer_ele_yuzde = st.slider(
-                    "En Popüler Halk Kolonlarını Ele (%):", 0, 40, step=5,
-                    key="v191_ikramiye_populer_ele_yuzde",
-                    help="15 maçın halk yüzdesi girildiyse, kalabalığın en çok oynadığı en popüler üst %X kolonu çöpe atar."
-                )
-        else:
-            ikramiye_max_fav = 15
-            ikramiye_min_fav_disi = 0
-            ikramiye_min_agir_surp = 0
-            ikramiye_z_ust_tavan = 2.25
-            ikramiye_populer_ele_yuzde = 0
+        st.markdown("### 1) API anahtarınızı girin")
+        api_key = st.text_input("🔑 API-Football Anahtarı:", type="password")
+        if api_key:
+            st.caption(f"📊 Kalan Günlük API Kotası: **{st.session_state.kalan_kota}**")
 
-        with st.expander("⚙️ GELİŞMİŞ AYARLAR — isteğe bağlı", expanded=False):
-            st.markdown("### 🔬 Gelişmiş / bütçesiz analiz modu")
-            _butcesiz_mod_izin = st.toggle(
-                "⚠️ Bütçesiz analiz modlarını ayrıca aç (normalde KAPALI)",
-                value=False, key="v19_kolay_butcesiz_analiz_izin",
-                help="Yalnız teorik kıyaslama içindir. Açıp bütçesiz analiz seçerseniz bütçeniz artık üretimi sınırlamaz; kabul/TXT paketleri yine bütçe denetimi uygular."
-            )
-            if _butcesiz_mod_izin:
-                uretim_modu = st.radio(
-                    "Deneysel üretim / inceleme modu",
-                    ["Bütçe kontrollü", "Matematiksel minimum (analiz)", "12–15 karşılaştırma (analiz)"],
-                    index=0, key="v19_kolay_uretim_modu_ileri",
-                    help="Matematiksel minimum ve 12–15 karşılaştırma, belirlenen bütçeden bağımsız analiz yapar."
-                )
-            else:
-                uretim_modu = "Bütçe kontrollü"
-            butce_kilidi_aktif = (uretim_modu == "Bütçe kontrollü")
-            max_kolon_limiti = hedef_kolon_sayisi if butce_kilidi_aktif else None
-            limit_metni = (f"En fazla {max_kolon_limiti:,} nihai kolon"
-                           if max_kolon_limiti is not None else "BÜTÇESİZ analiz — tutar üst sınır değildir")
+        st.markdown("---")
+        st.markdown("### 2) Bütçenizi belirleyin")
+        kolon_fiyati = st.number_input("Kolon Birim Fiyatı (TL):", min_value=1.0, value=10.0, step=1.0, key="v221_unit_price")
+        hedef_butce_tl = st.number_input(
+            "Toplam Bütçem / Üst Sınır (TL):",
+            min_value=0.0, max_value=500000.0, value=500.0, step=100.0, key="v221_budget",
+            help="Üst sınırdır; harcama hedefi değildir. Varsayılan 500 TL."
+        )
+        hedef_kolon_sayisi = int(Decimal(str(hedef_butce_tl)) // Decimal(str(kolon_fiyati)))
+        st.caption(f"Bu bütçeyle en fazla **{hedef_kolon_sayisi:,} adet nihai kolon** oluşturulabilir.")
+        _butce_kilit_uyarisi = st.empty()
 
+        if otopilot_modu:
             st.markdown("---")
-            st.markdown("### 🎯 1. Senaryo Kapsama & Ekonomik Daraltma Motoru")
-            garanti_secimi = st.selectbox(
-                "Senaryo içi isabet / kapsama hedefi:",
+            st.markdown("### 3) 🚀 Otopilot Hedef Tarzı")
+            otopilot_tarz = st.radio(
+                "Haftalık Strateji Tarzı:",
                 [
-                    "15 hedef (tam eşleşme)",
-                    "14 hedef (1 hata)",
-                    "13 hedef (2 hata)",
-                    "12 hedef (3 hata)"
+                    "🎯 Yüksek İkramiye / Sürpriz (Önerilen)",
+                    "⚖️ Dengeli Sendika (14 Hedef Öncelikli)"
                 ],
-                key="v191_garanti_secimi"
+                index=0,
+                key="v20_otopilot_tarz",
+                help="Yüksek İkramiye: 13 hedef + dar banko + geniş sürpriz kuşatması + ucuz kolon elemesi. Dengeli Sendika: 14 hedef öncelikli daha temkinli kapsama."
             )
-            garanti_derecesi = int(garanti_secimi.split()[0])
-
-            kapsama_evreni_modu = st.radio(
-                "🔒 Senaryo Kapsama Evreni:",
-                [
-                    "🛡️ Kesin Şablon Evreni (tam kapsama hedefi)",
-                    "🧬 Hibrit Ekonomi (G2 koşullu evren)",
-                    "📐 Filtreli & Şartlı Evren (yalnız kalan senaryolar)"
-                ],
-                key="v191_kapsama_evreni_modu",
-                help="Kesin şablon: ham senaryolar. Hibrit: yalnız G2 koşullu evren. Filtreli: kalan senaryolar (İkramiye Bandı ve tüm filtreler burada aktiftir)."
+            v21_g0_aktif = st.toggle(
+                "🛡️ 1 Hata Toleranslı Çekirdek (G0) Kullan",
+                value=True, key="v21_oto_g0_toggle",
+                help="Katı bankoları tek işarette bırakmak yerine 4–5 sağlam favoriyi çifte açıp 'en fazla 1 hata' şartıyla korur; bir ağır favori patlasa bile 15 şansı yaşar."
             )
-            mutlak_sablon_garantisi = ("Kesin Şablon" in kapsama_evreni_modu)
-            hibrit_ekonomi_modu = ("Hibrit Ekonomi" in kapsama_evreni_modu)
-
-            if garanti_derecesi == 15 and mutlak_sablon_garantisi:
-                hedef_kapsama_orani = 100.0
-                st.caption("🛡️ **15/15 Şablon Kapsama Koruması:** Kesin Şablon modunda kapsama oranı otomatik olarak **%100 Tam Kapsama**'ya kilitlenmiştir.")
-            else:
-                tasarruf_profili = st.select_slider(
-                    "🌱 Akıllı Tasarruf Modu (Kapsama Oranı):",
-                    options=[
-                        "🔥 %85 koşullu olasılık kütlesi hedefi",
-                        "⚖️ %93 koşullu olasılık kütlesi hedefi",
-                        "🛡️ Tam Kapsama (%100 hedef)"
-                    ],
-                    value="🛡️ Tam Kapsama (%100 hedef)",
-                    help="%85/%93: model altında koşullu olasılık kütlesi. %100: evrendeki tüm senaryolar. Bütçe hedefi engelleyebilir."
-                )
-                if "85" in tasarruf_profili:
-                    hedef_kapsama_orani = 85.0
-                elif "93" in tasarruf_profili:
-                    hedef_kapsama_orani = 93.0
-                else:
-                    hedef_kapsama_orani = 100.0
-
-            arsiv_upload = st.file_uploader("İsteğe bağlı geçmiş maç arşivi (CSV)", type=["csv"], key="history14", help="date,home,away,hg,ag; yalnız tamamlanmış maçlar, takım adları API ile aynı olmalıdır.")
-            st.caption("Kolon fiyatı ve oynanma oranları otomatik doğrulanmaz. Arşiv yoksa piyasa/API; arşiv varsa DC/Elo deneysel model.")
-
-            aninda_otomatik_hesapla = st.toggle(
-                "⚡ Tablo & Menü Değişikliklerinde Anında Senkronize Et (<= 4.000 Ham Kolon)",
-                value=False
+            v21_butce_yukselt = st.toggle(
+                "📈 İsteğe bağlı üst kademe yoğunlaştırma (tasarrufu azaltabilir)",
+                value=False, key="v21_oto_boost_toggle",
+                help="Kapalıysa aynı hedefi sağlayan daha ucuz çözüm korunur. Açılırsa yalnız mevcut sabit hedef üzerinde ek kolon eklenebilir."
             )
-
-            st.markdown("---")
-            st.markdown("### 🧠 2. Sendika & Çift Kademeli Şart Motoru")
-            strateji_modu = st.radio(
-                "Yapay Zeka Oyun Stili:",
-                [
-                    "⚖️ Dengeli (Log-Olasılık)",
-                    "🛡️ Favori Ağırlıklı (model senaryosu)",
-                    "🔍 Belirsizlik incelemesi (sıkı banko eşiği)"
-                ]
+            v213_kilit_kalkani_aktif = st.toggle(
+                "🛡️ Kilit Kalkanı (Riskli Bankoları G0 Çifteye Çevir)",
+                value=bool(st.session_state.get("v213_kilit_kalkani_aktif", True)),
+                key="v213_oto_kilit_kalkan_toggle",
+                help="Model %62 altı veya +12p halk tuzaklı bir maçı elinizle Banko kilitlediğinizde, kuponun tek maçtan patlamasını önlemek için o maçı otomatik olarak G0 Çekirdek (Oto Çifte) korumasına alır."
             )
+            st.session_state.v213_kilit_kalkani_aktif = bool(v213_kilit_kalkani_aktif)
+            st.caption("🛡️ Otopilot; bütçe kilidini, katı filtreyi, G0 çekirdeği, Kilit Kalkanını, 2./3. geçiş yükselticiyi, halk tuzak korumasını ve ikramiye bandını **otomatik yönetir**.")
 
-            st.caption("v20.0: Halk oranları model olasılığından AYRIDIR. Tablodan doğrudan 15 maç girerek veya CSV yükleyerek etkinleştirebilirsiniz.")
-            v173_opt_in = st.checkbox("🔍 Anti-Public deneysel puanlamayı etkinleştir (15 maç tablo girişi veya CSV)",value=False,key='v173_enable')
-            v173_weight = st.slider('Kalabalıktan ayrışma puanı ağırlığı (deneysel)',0.00,0.25,0.12,0.01,key='v173_weight')
-            risk_banko_p = st.slider("Banko inceleme eşiği (%)", 40, 90, 65, key="banko16_p")
-            risk_gap = st.slider("Halk-model tuzak farkı uyarısı (puan)", 5, 30, 12, key="banko16_gap")
-            risk_spread = st.slider("Piyasa sapması uyarısı (puan)", 1.0, 10.0, 2.5, 0.5, key="banko16_spread")
-
-            grup_guvence_aktif = st.toggle("🌟 Çift Kademeli Güvence (G1 & G2) Filtresi", value=True)
-            if grup_guvence_aktif:
-                otonom_grup_limiti = st.checkbox("🤖 G1/G2 Sınırlarını Otomatik Ölçekle", value=True)
-                if not otonom_grup_limiti:
-                    g1_manuel = st.slider("🌟 G1 (Ağır Favoriler) Min-Maks Sürpriz:", 0, 10, (0, 3))
-                    g2_manuel = st.slider("🔥 G2 (Plase/Ortada) Min-Maks Sürpriz:", 0, 12, (0, 5))
-                else:
-                    g1_manuel, g2_manuel = None, None
-            else:
-                otonom_grup_limiti = False
-                g1_manuel, g2_manuel = (0, 15), (0, 15)
-
-            st.markdown("---")
-            st.markdown("### 🔬 3. Matematiksel Optimizasyon ve Yapısal Filtreler")
-            ortogonal_anahtar_aktif = st.toggle("🔑 Karma örtme (GF(2)/GF(3)) + kaynak sınırlı yedek", value=True)
-            akilli_merkez = st.toggle("🧮 MILP (küçük evren) + karma örtme / yerel arama", value=True)
-            arama_derinligi = st.radio("Matematiksel arama profili", ["Dengeli", "Derin"], index=0)
-            log_zarf_aktif = st.toggle("📐 Normalize Shannon Log-Olasılık (Altın Koridor) Zarfı", value=True)
-            kademe_filtre_aktif = st.toggle("📊 3 Kademeli (Favori/Plase/Sürpriz) Bütçesi", value=True)
-            kati_filtre_kilidi = st.toggle("🔒 Katı Filtre Kilidi (esnetme yok)", value=True)
-            homojen_bulten = st.toggle("⚖️ Alt/Üst Bülten Homojenlik Filtresi", value=False)
-            entropi_filtresi = st.toggle("🌀 Yapay/Simetrik Dizilim Elemesi", value=False)
-            tuzak_koruma = st.toggle("🚨 Kırılgan Halk Tuzaklarını & Kararsızları Çifteye Al", value=True)
-
-            if garanti_derecesi == 15:
-                benzerlik_elemesi = 1
-                st.caption("🔒 15 hedefinde Hamming alt sınırı 1; gerçek sonuç için garanti değildir.")
-            else:
-                benzerlik_elemesi = st.select_slider(
-                    "🔍 Kuponlar Arası Min. Farklı Maç (Hamming):",
-                    options=[1, 2, 3, 4],
-                    value=1
-                )
-
-            ai_filtre_modu = st.toggle("🤖 Şablon-Duyarlı Otonom İstatistik Sınırları", value=True)
-
+            # Otopilot aktif ayarını session_state'den bağla (imza tutarlılığı garantisi)
+            _oto_cfg = dict(V20_VARSAYILAN_OTOPILOT_AYAR)
+            if isinstance(st.session_state.get("v20_otopilot_aktif_ayar"), dict):
+                _oto_cfg.update(st.session_state["v20_otopilot_aktif_ayar"])
+            uretim_modu = "Bütçe kontrollü"
+            butce_kilidi_aktif = True
+            max_kolon_limiti = hedef_kolon_sayisi
+            limit_metni = f"En fazla {max_kolon_limiti:,} nihai kolon"
+            butce_dinamik_modu = True
+            butce_sablon_auto = False
+            risk_politikasi = "butce_uyumlu"
+            oyun_profili = otopilot_tarz
+            garanti_derecesi = int(_oto_cfg["garanti_derecesi"])
+            mutlak_sablon_garantisi = bool(_oto_cfg["mutlak_sablon_garantisi"])
+            hibrit_ekonomi_modu = bool(_oto_cfg["hibrit_ekonomi_modu"])
+            hedef_kapsama_orani = float(_oto_cfg["hedef_kapsama_orani"])
+            arsiv_upload = None
+            aninda_otomatik_hesapla = False
+            strateji_modu = str(_oto_cfg["strateji_modu"])
+            v173_opt_in = bool(_oto_cfg["v173_opt_in"])
+            v173_weight = float(_oto_cfg["v173_weight"])
+            risk_banko_p = int(_oto_cfg["risk_banko_p"])
+            risk_gap = int(_oto_cfg["risk_gap"])
+            risk_spread = float(_oto_cfg["risk_spread"])
+            grup_guvence_aktif = bool(_oto_cfg["grup_guvence_aktif"])
+            otonom_grup_limiti = bool(_oto_cfg["otonom_grup_limiti"])
+            g1_manuel, g2_manuel = None, None
+            ortogonal_anahtar_aktif = bool(_oto_cfg["ortogonal_anahtar_aktif"])
+            akilli_merkez = bool(_oto_cfg["akilli_merkez"])
+            arama_derinligi = str(_oto_cfg["arama_derinligi"])
+            log_zarf_aktif = bool(_oto_cfg["log_zarf_aktif"])
+            kademe_filtre_aktif = bool(_oto_cfg["kademe_filtre_aktif"])
+            kati_filtre_kilidi = bool(_oto_cfg["kati_filtre_kilidi"])
+            homojen_bulten = bool(_oto_cfg["homojen_bulten"])
+            entropi_filtresi = bool(_oto_cfg["entropi_filtresi"])
+            tuzak_koruma = bool(_oto_cfg["tuzak_koruma"])
+            benzerlik_elemesi = int(_oto_cfg["benzerlik_elemesi"])
+            ai_filtre_modu = bool(_oto_cfg["ai_filtre_modu"])
+            max_banko_aktif = True
+            max_banko_tavani = _oto_cfg["max_banko_tavani"]
+            surpriz_kapatma_odakli = bool(_oto_cfg["surpriz_kapatma_odakli"])
+            ikramiye_filtre_aktif = bool(_oto_cfg["ikramiye_filtre_aktif"])
+            ikramiye_max_fav = int(_oto_cfg["ikramiye_max_fav"])
+            ikramiye_min_fav_disi = int(_oto_cfg["ikramiye_min_fav_disi"])
+            ikramiye_min_agir_surp = int(_oto_cfg["ikramiye_min_agir_surp"])
+            ikramiye_z_ust_tavan = float(_oto_cfg["ikramiye_z_ust_tavan"])
+            ikramiye_populer_ele_yuzde = int(_oto_cfg["ikramiye_populer_ele_yuzde"])
             range_1, range_x, range_2 = (3, 10), (1, 7), (1, 8)
             range_fav, range_plase, range_surpriz = (5, 13), (1, 8), (0, 5)
             max_ardisik_1, max_ardisik_x, max_ardisik_2 = 6, 4, 4
             banko_siniri, cifte_sans_siniri = 58, 42
+        else:
+            otopilot_tarz = "🎯 Yüksek İkramiye / Sürpriz (Önerilen)"
+            v21_g0_aktif = False
+            v21_butce_yukselt = False
+            v213_kilit_kalkani_aktif = False
+            butce_dinamik_modu = st.toggle(
+                "🎯 Dinamik bütçe şablonu (risk uyarılı bankoya izin verir)",
+                value=True, key="v19_dinamik_butce_modu",
+                help="Açıksa ham şablon bütçe sınırına göre yeniden optimize edilir; modelin uyardığı bankolar da açıkça bildirilerek seçilebilir. Kapalıysa katı banko vetosu geçerlidir; örneğin 13 riskli maçta 8.192 altı ham şablon mümkün değildir."
+            )
+            butce_sablon_auto = st.toggle(
+                "🔄 Bütçe / fiyat değişince şablonu otomatik yenile",
+                value=True, key="v19_oto_sablon_senkronize",
+                help="Etkin olduğunda bütçe, fiyat veya risk yaklaşımı değiştiğinde şablon yeniden kurulur; önceki hesaplanan kuponlar geçersiz sayılır."
+            )
+            risk_politikasi = "butce_uyumlu" if butce_dinamik_modu else "kati"
+            if butce_dinamik_modu:
+                st.caption("Riskli bankolar **yasaklanmaz**, teşhis alanında uyarılır. Daha temkinli seçim için kapatın.")
 
-            if not ai_filtre_modu:
-                with st.expander("⚙️ Manuel Filtre Ayarları", expanded=True):
-                    range_1 = st.slider("Ev Sahibi (1) Adedi", 0, 15, (3, 10))
-                    range_x = st.slider("Beraberlik (X) Adedi", 0, 15, (1, 7))
-                    range_2 = st.slider("Deplasman (2) Adedi", 0, 15, (1, 8))
-                    range_fav = st.slider("1. Tercih (Favori) Adedi", 0, 15, (5, 13))
-                    range_plase = st.slider("2. Tercih (Plase) Adedi", 0, 15, (1, 8))
-                    range_surpriz = st.slider("3. Tercih (Ağır Sürpriz) Adedi", 0, 10, (0, 5))
-                    max_ardisik_1 = st.slider("Üst Üste Maks. '1'", 2, 15, 6)
-                    max_ardisik_x = st.slider("Üst Üste Maks. 'X'", 2, 15, 4)
-                    max_ardisik_2 = st.slider("Üst Üste Maks. '2'", 2, 15, 4)
-                    banko_siniri = st.number_input("Banko Sınırı (%)", 35, 95, 58)
-                    cifte_sans_siniri = st.number_input("Çifte Şans Sınırı (%)", 30, 80, 42)
+            st.markdown("---")
+            st.markdown("### 3) 🎯 Sürpriz & İkramiye Stratejisi (Uzman)")
+            oyun_profili = st.selectbox(
+                "Hızlı Oyun Profili:",
+                list(V191_PROFILLER.keys()),
+                key="v191_oyun_profili",
+                on_change=_v191_profil_uygula,
+                help="Tek tıkla 13/14/15 hedef, evren tipi, banko tavanı ve ikramiye filtresini dengeler. Alttaki kontrollerden ince ayar yapabilirsiniz."
+            )
+            max_banko_aktif = st.toggle(
+                "🧱 Banko Sayısı Tavanı (aşırı bankoyu engelle)",
+                key="v191_max_banko_aktif",
+                help="Otomatik şablon kurucunun 6-8 banko yığmasını engeller; kalan bütçeyi sürprizli maçları kapatmaya ayırır."
+            )
+            if max_banko_aktif:
+                max_banko_tavani = st.slider(
+                    "Maksimum Banko Adedi:",
+                    0, 8,
+                    key="v191_max_banko_tavani",
+                    help="Öneri: 13-14 hedefte 2-4 banko. Daha az banko = sürprizli haftalarda şablonun içinde kalma şansının artması."
+                )
+            else:
+                max_banko_tavani = None
+            surpriz_kapatma_odakli = st.toggle(
+                "🌪️ Sürpriz Potansiyelli Maçları Otomatik Kapat",
+                key="v191_surpriz_kapatma_odakli",
+                help="Entropisi, beraberlik gücü, piyasa sapması ve (varsa) halk tuzak farkı yüksek maçlara otomatik 1-X-2 önceliği verir."
+            )
+            ikramiye_filtre_aktif = st.toggle(
+                "💎 İkramiye Bandı Filtresi (ucuz/kolay kolonları ele)",
+                key="v191_ikramiye_filtre_aktif",
+                help="Herkesin bildiği 0 sürprizli/aşırı favorili ucuz kolonları çöpe atar; bütçeyi para veren sürpriz bandına odaklar. Filtreli Evren'de etkilidir."
+            )
+            if ikramiye_filtre_aktif:
+                with st.expander("💎 İkramiye Bandı İnce Ayarları", expanded=False):
+                    ikramiye_max_fav = st.slider(
+                        "Maks. 1. Tercih (Favori) Tavanı:", 5, 15,
+                        key="v191_ikramiye_max_fav",
+                        help="Örn. 10 seçilirse 11+ favorili ucuz kolonlar elenir."
+                    )
+                    ikramiye_min_fav_disi = st.slider(
+                        "Min. Favori Dışı (Plase + Sürpriz):", 0, 10,
+                        key="v191_ikramiye_min_fav_disi",
+                        help="En az bu kadar maçta favori dışı sonuç gelsin."
+                    )
+                    ikramiye_min_agir_surp = st.slider(
+                        "Min. 3. Tercih (Ağır Sürpriz):", 0, 5,
+                        key="v191_ikramiye_min_agir_surp",
+                        help="En az bu kadar 3. ihtimal ağır sürpriz (şablonda kapalı maç sayısı kadar uygulanır)."
+                    )
+                    ikramiye_z_ust_tavan = st.slider(
+                        "Asimetrik Kolaylık Tavanı (Üst Z-Skoru):", 0.20, 2.25, step=0.05,
+                        key="v191_ikramiye_z_ust_tavan",
+                        help="Düşük değer (0.75-1.00) çok kolay/yüksek olasılıklı ucuz kolonları sert biçimde keser."
+                    )
+                    ikramiye_populer_ele_yuzde = st.slider(
+                        "En Popüler Halk Kolonlarını Ele (%):", 0, 40, step=5,
+                        key="v191_ikramiye_populer_ele_yuzde",
+                        help="15 maçın halk yüzdesi girildiyse, kalabalığın en çok oynadığı en popüler üst %X kolonu çöpe atar."
+                    )
+            else:
+                ikramiye_max_fav = 15
+                ikramiye_min_fav_disi = 0
+                ikramiye_min_agir_surp = 0
+                ikramiye_z_ust_tavan = 2.25
+                ikramiye_populer_ele_yuzde = 0
 
-    if butce_kilidi_aktif:
-        _butce_kilit_uyarisi.success(
-            f"🔒 BÜTÇE KİLİDİ AÇIK: Üretim üst sınırı **{hedef_butce_tl:,.0f} TL** / "
-            f"**{hedef_kolon_sayisi:,} kolon**."
-        )
-    else:
-        _butce_kilit_uyarisi.error(
-            "🚨 BÜTÇESİZ ANALİZ AÇIK! Girdiğiniz tutar şu an bir üretim limiti değildir. "
-            "Bütçe koruması için gelişmiş ayarlardaki analiz iznini kapatın."
-        )
+            with st.expander("⚙️ GELİŞMİŞ AYARLAR — isteğe bağlı", expanded=False):
+                st.markdown("### 🔬 Gelişmiş / bütçesiz analiz modu")
+                _butcesiz_mod_izin = st.toggle(
+                    "⚠️ Bütçesiz analiz modlarını ayrıca aç (normalde KAPALI)",
+                    value=False, key="v19_kolay_butcesiz_analiz_izin",
+                    help="Yalnız teorik kıyaslama içindir. Açıp bütçesiz analiz seçerseniz bütçeniz artık üretimi sınırlamaz; kabul/TXT paketleri yine bütçe denetimi uygular."
+                )
+                if _butcesiz_mod_izin:
+                    uretim_modu = st.radio(
+                        "Deneysel üretim / inceleme modu",
+                        ["Bütçe kontrollü", "Matematiksel minimum (analiz)", "12–15 karşılaştırma (analiz)"],
+                        index=0, key="v19_kolay_uretim_modu_ileri",
+                        help="Matematiksel minimum ve 12–15 karşılaştırma, belirlenen bütçeden bağımsız analiz yapar."
+                    )
+                else:
+                    uretim_modu = "Bütçe kontrollü"
+                butce_kilidi_aktif = (uretim_modu == "Bütçe kontrollü")
+                max_kolon_limiti = hedef_kolon_sayisi if butce_kilidi_aktif else None
+                limit_metni = (f"En fazla {max_kolon_limiti:,} nihai kolon"
+                               if max_kolon_limiti is not None else "BÜTÇESİZ analiz — tutar üst sınır değildir")
 
-    with st.expander("💾 Oturumu kaydet / geri yükle (v22.0 Tam Yedek)", expanded=False):
-        st.markdown("---")
-        st.markdown("### 💾 4. Haftalık Bülten & Otopilot Tam Yedeği")
-        if st.session_state.analiz_verisi is not None:
-            _ser_paketler = None
-            _ham_pk = st.session_state.get("v20_otopilot_paketler")
-            if isinstance(_ham_pk, dict):
-                _ser_paketler = {}
-                for _gk, _pv in _ham_pk.items():
-                    _p_copy = dict(_pv)
-                    if isinstance(_p_copy.get("df"), pd.DataFrame):
-                        _p_copy["df"] = _p_copy["df"].to_dict(orient="records")
-                    if isinstance(_p_copy.get("garanti"), np.ndarray):
-                        _p_copy["garanti"] = _p_copy["garanti"].tolist()
-                    _ser_paketler[str(_gk)] = _p_copy
-            yedek_paket = {
-                "versiyon": "22.0",
-                "kayit_zamani_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-                "hedef_butce_tl": float(hedef_butce_tl),
-                "kolon_fiyati": float(kolon_fiyati),
-                "calisma_modu": str(calisma_modu),
-                "otopilot_tarz": str(otopilot_tarz),
-                "g0_aktif": bool(v21_g0_aktif),
-                "butce_yukselt_aktif": bool(v21_butce_yukselt),
-                "kilit_kalkani_aktif": bool(v213_kilit_kalkani_aktif),
-                "secilen_15_mac": st.session_state.secilen_15_mac,
-                "secilen_mac_idleri": st.session_state.secilen_mac_idleri,
-                "analiz_verisi": st.session_state.analiz_verisi,
-                "v211_ham_analiz_verisi": st.session_state.get("v211_ham_analiz_verisi"),
-                "tablo_df": st.session_state.tablo_df.to_dict(orient="records") if st.session_state.tablo_df is not None else None,
-                "uretilen_kuponlar": st.session_state.uretilen_kuponlar.tolist() if st.session_state.uretilen_kuponlar is not None else None,
-                "son_uretim_ozeti": st.session_state.son_uretim_ozeti,
-                "son_param_imzasi": st.session_state.son_param_imzasi,
-                "son_sol_menu_imzasi": st.session_state.son_sol_menu_imzasi,
-                "v20_otopilot_aktif_ayar": st.session_state.get("v20_otopilot_aktif_ayar"),
-                "v20_otopilot_raporu": st.session_state.get("v20_otopilot_raporu"),
-                "v20_otopilot_secili_garanti": st.session_state.get("v20_otopilot_secili_garanti"),
-                "v20_otopilot_paketler": _ser_paketler,
-                "v20_otopilot_halk_raw": st.session_state.get("v20_otopilot_halk_raw", ""),
-                "v21_iddaa_oran_raw": st.session_state.get("v21_iddaa_oran_raw", ""),
-                "v21_iddaa_oran_mod": st.session_state.get("v21_iddaa_oran_mod", "Yalnızca eksik (VERİ YOK) maçları doldur"),
-                "v21_mac_kilitleri_map": {str(k): str(v) for k, v in (st.session_state.get("v21_mac_kilitleri_map") or {}).items()},
-                "canli_sonuclar": st.session_state.canli_sonuclar,
-                "canli_skor_metni": st.session_state.canli_skor_metni,
-            }
-            st.download_button(
-                "📥 Haftalık Oturumu Kaydet (.JSON)",
-                data=json.dumps(
-                    yedek_paket,
-                    ensure_ascii=False,
-                    indent=2,
-                    default=lambda x: int(x) if isinstance(x, np.integer) else (float(x) if isinstance(x, np.floating) else str(x))
-                ).encode("utf-8"),
-                file_name=f"spor_toto_v22_0_oturum_{datetime.now().strftime('%Y%m%d_%H%M')}.json",
-                mime="application/json",
-                use_container_width=True
+                st.markdown("---")
+                st.markdown("### 🎯 1. Senaryo Kapsama & Ekonomik Daraltma Motoru")
+                garanti_secimi = st.selectbox(
+                    "Senaryo içi isabet / kapsama hedefi:",
+                    [
+                        "15 hedef (tam eşleşme)",
+                        "14 hedef (1 hata)",
+                        "13 hedef (2 hata)",
+                        "12 hedef (3 hata)"
+                    ],
+                    key="v191_garanti_secimi"
+                )
+                garanti_derecesi = int(garanti_secimi.split()[0])
+
+                kapsama_evreni_modu = st.radio(
+                    "🔒 Senaryo Kapsama Evreni:",
+                    [
+                        "🛡️ Kesin Şablon Evreni (tam kapsama hedefi)",
+                        "🧬 Hibrit Ekonomi (G2 koşullu evren)",
+                        "📐 Filtreli & Şartlı Evren (yalnız kalan senaryolar)"
+                    ],
+                    key="v191_kapsama_evreni_modu",
+                    help="Kesin şablon: ham senaryolar. Hibrit: yalnız G2 koşullu evren. Filtreli: kalan senaryolar (İkramiye Bandı ve tüm filtreler burada aktiftir)."
+                )
+                mutlak_sablon_garantisi = ("Kesin Şablon" in kapsama_evreni_modu)
+                hibrit_ekonomi_modu = ("Hibrit Ekonomi" in kapsama_evreni_modu)
+
+                if garanti_derecesi == 15 and mutlak_sablon_garantisi:
+                    hedef_kapsama_orani = 100.0
+                    st.caption("🛡️ **15/15 Şablon Kapsama Koruması:** Kesin Şablon modunda kapsama oranı otomatik olarak **%100 Tam Kapsama**'ya kilitlenmiştir.")
+                else:
+                    tasarruf_profili = st.select_slider(
+                        "🌱 Akıllı Tasarruf Modu (Kapsama Oranı):",
+                        options=[
+                            "🔥 %85 koşullu olasılık kütlesi hedefi",
+                            "⚖️ %93 koşullu olasılık kütlesi hedefi",
+                            "🛡️ Tam Kapsama (%100 hedef)"
+                        ],
+                        value="🛡️ Tam Kapsama (%100 hedef)",
+                        help="%85/%93: model altında koşullu olasılık kütlesi. %100: evrendeki tüm senaryolar. Bütçe hedefi engelleyebilir."
+                    )
+                    if "85" in tasarruf_profili:
+                        hedef_kapsama_orani = 85.0
+                    elif "93" in tasarruf_profili:
+                        hedef_kapsama_orani = 93.0
+                    else:
+                        hedef_kapsama_orani = 100.0
+
+                arsiv_upload = st.file_uploader("İsteğe bağlı geçmiş maç arşivi (CSV)", type=["csv"], key="history14", help="date,home,away,hg,ag; yalnız tamamlanmış maçlar, takım adları API ile aynı olmalıdır.")
+                st.caption("Kolon fiyatı ve oynanma oranları otomatik doğrulanmaz. Arşiv yoksa piyasa/API; arşiv varsa DC/Elo deneysel model.")
+
+                aninda_otomatik_hesapla = st.toggle(
+                    "⚡ Tablo & Menü Değişikliklerinde Anında Senkronize Et (<= 4.000 Ham Kolon)",
+                    value=False
+                )
+
+                st.markdown("---")
+                st.markdown("### 🧠 2. Sendika & Çift Kademeli Şart Motoru")
+                strateji_modu = st.radio(
+                    "Yapay Zeka Oyun Stili:",
+                    [
+                        "⚖️ Dengeli (Log-Olasılık)",
+                        "🛡️ Favori Ağırlıklı (model senaryosu)",
+                        "🔍 Belirsizlik incelemesi (sıkı banko eşiği)"
+                    ]
+                )
+
+                st.caption("v20.0: Halk oranları model olasılığından AYRIDIR. Tablodan doğrudan 15 maç girerek veya CSV yükleyerek etkinleştirebilirsiniz.")
+                v173_opt_in = st.checkbox("🔍 Anti-Public deneysel puanlamayı etkinleştir (15 maç tablo girişi veya CSV)",value=False,key='v173_enable')
+                v173_weight = st.slider('Kalabalıktan ayrışma puanı ağırlığı (deneysel)',0.00,0.25,0.12,0.01,key='v173_weight')
+                risk_banko_p = st.slider("Banko inceleme eşiği (%)", 40, 90, 65, key="banko16_p")
+                risk_gap = st.slider("Halk-model tuzak farkı uyarısı (puan)", 5, 30, 12, key="banko16_gap")
+                risk_spread = st.slider("Piyasa sapması uyarısı (puan)", 1.0, 10.0, 2.5, 0.5, key="banko16_spread")
+
+                grup_guvence_aktif = st.toggle("🌟 Çift Kademeli Güvence (G1 & G2) Filtresi", value=True)
+                if grup_guvence_aktif:
+                    otonom_grup_limiti = st.checkbox("🤖 G1/G2 Sınırlarını Otomatik Ölçekle", value=True)
+                    if not otonom_grup_limiti:
+                        g1_manuel = st.slider("🌟 G1 (Ağır Favoriler) Min-Maks Sürpriz:", 0, 10, (0, 3))
+                        g2_manuel = st.slider("🔥 G2 (Plase/Ortada) Min-Maks Sürpriz:", 0, 12, (0, 5))
+                    else:
+                        g1_manuel, g2_manuel = None, None
+                else:
+                    otonom_grup_limiti = False
+                    g1_manuel, g2_manuel = (0, 15), (0, 15)
+
+                st.markdown("---")
+                st.markdown("### 🔬 3. Matematiksel Optimizasyon ve Yapısal Filtreler")
+                ortogonal_anahtar_aktif = st.toggle("🔑 Karma örtme (GF(2)/GF(3)) + kaynak sınırlı yedek", value=True)
+                akilli_merkez = st.toggle("🧮 MILP (küçük evren) + karma örtme / yerel arama", value=True)
+                arama_derinligi = st.radio("Matematiksel arama profili", ["Dengeli", "Derin"], index=0)
+                log_zarf_aktif = st.toggle("📐 Normalize Shannon Log-Olasılık (Altın Koridor) Zarfı", value=True)
+                kademe_filtre_aktif = st.toggle("📊 3 Kademeli (Favori/Plase/Sürpriz) Bütçesi", value=True)
+                kati_filtre_kilidi = st.toggle("🔒 Katı Filtre Kilidi (esnetme yok)", value=True)
+                homojen_bulten = st.toggle("⚖️ Alt/Üst Bülten Homojenlik Filtresi", value=False)
+                entropi_filtresi = st.toggle("🌀 Yapay/Simetrik Dizilim Elemesi", value=False)
+                tuzak_koruma = st.toggle("🚨 Kırılgan Halk Tuzaklarını & Kararsızları Çifteye Al", value=True)
+
+                if garanti_derecesi == 15:
+                    benzerlik_elemesi = 1
+                    st.caption("🔒 15 hedefinde Hamming alt sınırı 1; gerçek sonuç için garanti değildir.")
+                else:
+                    benzerlik_elemesi = st.select_slider(
+                        "🔍 Kuponlar Arası Min. Farklı Maç (Hamming):",
+                        options=[1, 2, 3, 4],
+                        value=1
+                    )
+
+                ai_filtre_modu = st.toggle("🤖 Şablon-Duyarlı Otonom İstatistik Sınırları", value=True)
+
+                range_1, range_x, range_2 = (3, 10), (1, 7), (1, 8)
+                range_fav, range_plase, range_surpriz = (5, 13), (1, 8), (0, 5)
+                max_ardisik_1, max_ardisik_x, max_ardisik_2 = 6, 4, 4
+                banko_siniri, cifte_sans_siniri = 58, 42
+
+                if not ai_filtre_modu:
+                    with st.expander("⚙️ Manuel Filtre Ayarları", expanded=True):
+                        range_1 = st.slider("Ev Sahibi (1) Adedi", 0, 15, (3, 10))
+                        range_x = st.slider("Beraberlik (X) Adedi", 0, 15, (1, 7))
+                        range_2 = st.slider("Deplasman (2) Adedi", 0, 15, (1, 8))
+                        range_fav = st.slider("1. Tercih (Favori) Adedi", 0, 15, (5, 13))
+                        range_plase = st.slider("2. Tercih (Plase) Adedi", 0, 15, (1, 8))
+                        range_surpriz = st.slider("3. Tercih (Ağır Sürpriz) Adedi", 0, 10, (0, 5))
+                        max_ardisik_1 = st.slider("Üst Üste Maks. '1'", 2, 15, 6)
+                        max_ardisik_x = st.slider("Üst Üste Maks. 'X'", 2, 15, 4)
+                        max_ardisik_2 = st.slider("Üst Üste Maks. '2'", 2, 15, 4)
+                        banko_siniri = st.number_input("Banko Sınırı (%)", 35, 95, 58)
+                        cifte_sans_siniri = st.number_input("Çifte Şans Sınırı (%)", 30, 80, 42)
+
+        if butce_kilidi_aktif:
+            _butce_kilit_uyarisi.success(
+                f"🔒 BÜTÇE KİLİDİ AÇIK: Üretim üst sınırı **{hedef_butce_tl:,.0f} TL** / "
+                f"**{hedef_kolon_sayisi:,} kolon**."
+            )
+        else:
+            _butce_kilit_uyarisi.error(
+                "🚨 BÜTÇESİZ ANALİZ AÇIK! Girdiğiniz tutar şu an bir üretim limiti değildir. "
+                "Bütçe koruması için gelişmiş ayarlardaki analiz iznini kapatın."
             )
 
-        if st.session_state.get('v172_restore_notice'):
-            st.info(st.session_state.v172_restore_notice)
-        yuklenen_oturum = st.file_uploader("📂 Kayıtlı Oturumu Yükle (.JSON — v22.0 / v21.4 / v21.3 / v21.2 / v19.0 uyumlu):", type=["json"])
-        if yuklenen_oturum is not None:
-            if st.button("♻️ Oturumu Geri Yükle", use_container_width=True):
-                try:
-                    veri_json = json.loads(yuklenen_oturum.getvalue().decode("utf-8"))
-                    ids = [int(x) for x in (veri_json.get('secilen_mac_idleri') or [])]
-                    av = veri_json.get('analiz_verisi') or []
-                    if len(ids) != 15 or len(set(ids)) != 15 or len(av) != 15 or set(ids) != {int(v['id']) for v in av}:
-                        raise ValueError('Bülten kimlikleri geçersiz.')
-                    kupon_arr = None
-                    if veri_json.get('uretilen_kuponlar'):
-                        arr = np.asarray(veri_json['uretilen_kuponlar'])
-                        if arr.ndim != 2 or arr.shape[1] != 15 or not np.isin(arr, ['1', 'X', '2']).all():
-                            raise ValueError('Geçersiz kolon kaydı')
-                        kupon_arr = arr
+        with st.expander("💾 Oturumu kaydet / geri yükle (v22.1 Tam Yedek)", expanded=False):
+            st.markdown("---")
+            st.markdown("### 💾 4. Haftalık Bülten & Otopilot Tam Yedeği")
+            if st.session_state.analiz_verisi is not None:
+                _ser_paketler = None
+                _ham_pk = st.session_state.get("v20_otopilot_paketler")
+                if isinstance(_ham_pk, dict):
+                    _ser_paketler = {}
+                    for _gk, _pv in _ham_pk.items():
+                        _p_copy = dict(_pv)
+                        if isinstance(_p_copy.get("df"), pd.DataFrame):
+                            _p_copy["df"] = _p_copy["df"].to_dict(orient="records")
+                        if isinstance(_p_copy.get("garanti"), np.ndarray):
+                            _p_copy["garanti"] = _p_copy["garanti"].tolist()
+                        _ser_paketler[str(_gk)] = _p_copy
+                yedek_paket = {
+                    "versiyon": "22.1",
+                    "kayit_zamani_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                    "hedef_butce_tl": float(hedef_butce_tl),
+                    "kolon_fiyati": float(kolon_fiyati),
+                    "calisma_modu": str(calisma_modu),
+                    "otopilot_tarz": str(otopilot_tarz),
+                    "g0_aktif": bool(v21_g0_aktif),
+                    "butce_yukselt_aktif": bool(v21_butce_yukselt),
+                    "kilit_kalkani_aktif": bool(v213_kilit_kalkani_aktif),
+                    "secilen_15_mac": st.session_state.secilen_15_mac,
+                    "secilen_mac_idleri": st.session_state.secilen_mac_idleri,
+                    "analiz_verisi": st.session_state.analiz_verisi,
+                    "v211_ham_analiz_verisi": st.session_state.get("v211_ham_analiz_verisi"),
+                    "tablo_df": st.session_state.tablo_df.to_dict(orient="records") if st.session_state.tablo_df is not None else None,
+                    "uretilen_kuponlar": st.session_state.uretilen_kuponlar.tolist() if st.session_state.uretilen_kuponlar is not None else None,
+                    "son_uretim_ozeti": st.session_state.son_uretim_ozeti,
+                    "son_param_imzasi": st.session_state.son_param_imzasi,
+                    "son_sol_menu_imzasi": st.session_state.son_sol_menu_imzasi,
+                    "v20_otopilot_aktif_ayar": st.session_state.get("v20_otopilot_aktif_ayar"),
+                    "v20_otopilot_raporu": st.session_state.get("v20_otopilot_raporu"),
+                    "v20_otopilot_secili_garanti": st.session_state.get("v20_otopilot_secili_garanti"),
+                    "v20_otopilot_paketler": _ser_paketler,
+                    "v20_otopilot_halk_raw": st.session_state.get("v20_otopilot_halk_raw", ""),
+                    "v21_iddaa_oran_raw": st.session_state.get("v21_iddaa_oran_raw", ""),
+                    "v21_iddaa_oran_mod": st.session_state.get("v21_iddaa_oran_mod", "Yalnızca eksik (VERİ YOK) maçları doldur"),
+                    "v21_mac_kilitleri_map": {str(k): str(v) for k, v in (st.session_state.get("v21_mac_kilitleri_map") or {}).items()},
+                    "canli_sonuclar": st.session_state.canli_sonuclar,
+                    "canli_skor_metni": st.session_state.canli_skor_metni,
+                }
+                st.download_button(
+                    "📥 Haftalık Oturumu Kaydet (.JSON)",
+                    data=json.dumps(
+                        yedek_paket,
+                        ensure_ascii=False,
+                        indent=2,
+                        default=lambda x: int(x) if isinstance(x, np.integer) else (float(x) if isinstance(x, np.floating) else str(x))
+                    ).encode("utf-8"),
+                    file_name=f"spor_toto_v22_0_oturum_{datetime.now().strftime('%Y%m%d_%H%M')}.json",
+                    mime="application/json",
+                    use_container_width=True
+                )
 
-                    st.session_state.tablo_df = None
-                    st.session_state.tablo_baz_df = None
-                    st.session_state.secilen_mac_idleri = ids
-                    yeniden_secim = veri_json.get('secilen_15_mac')
-                    if isinstance(yeniden_secim, list) and len(yeniden_secim) == 15:
-                        if [int(x['id']) for x in yeniden_secim] != ids or any(
-                            not all(str(x.get(k, '')).strip() for k in ('ev', 'dep', 'tarih', 'saat')) for x in yeniden_secim
-                        ):
-                            raise ValueError('Yedek 15 maç ayrıntıları eksik veya sırası farklı.')
-                        restored = []
-                        for m in yeniden_secim:
-                            mm = dict(m)
-                            mm['karsilasma'] = f"{mm['ev']} - {mm['dep']}"
-                            mm['label'] = mm.get('label') or mm['karsilasma']
-                            restored.append(mm)
-                        st.session_state.secilen_15_mac = restored
-                        st.session_state.mac_listesi = list(restored)
-                        st.session_state["bulten_onay14"] = True
-                    else:
-                        in_session = st.session_state.get('secilen_15_mac', [])
-                        if len(in_session) != 15 or [int(m['id']) for m in in_session] != ids:
-                            st.session_state.secilen_15_mac = []
-                            st.session_state.mac_listesi = []
-                    st.session_state.v171_api_proof = None
-                    st.session_state.analiz_verisi = av
-                    ham_av = veri_json.get("v211_ham_analiz_verisi")
-                    st.session_state.v211_ham_analiz_verisi = ham_av if (isinstance(ham_av, list) and len(ham_av) == 15) else [dict(v) for v in av]
+            if st.session_state.get('v172_restore_notice'):
+                st.info(st.session_state.v172_restore_notice)
+            yuklenen_oturum = st.file_uploader("📂 Kayıtlı Oturumu Yükle (.JSON — v22.1 / v22.0 / v21.4 / v21.3 / v21.2 / v19.0 uyumlu):", type=["json"])
+            if yuklenen_oturum is not None:
+                if st.button("♻️ Oturumu Geri Yükle", use_container_width=True):
+                    try:
+                        veri_json = json.loads(yuklenen_oturum.getvalue().decode("utf-8"))
+                        ids = [int(x) for x in (veri_json.get('secilen_mac_idleri') or [])]
+                        av = veri_json.get('analiz_verisi') or []
+                        if len(ids) != 15 or len(set(ids)) != 15 or len(av) != 15 or set(ids) != {int(v['id']) for v in av}:
+                            raise ValueError('Bülten kimlikleri geçersiz.')
+                        _v221_restore_widgets_early(veri_json)  # validate before mutating session
+                        kupon_arr = None
+                        if veri_json.get('uretilen_kuponlar'):
+                            arr = np.asarray(veri_json['uretilen_kuponlar'])
+                            if arr.ndim != 2 or arr.shape[1] != 15 or not np.isin(arr, ['1', 'X', '2']).all():
+                                raise ValueError('Geçersiz kolon kaydı')
+                            kupon_arr = arr
 
-                    yuklenen_df = None
-                    if veri_json.get("tablo_df"):
-                        yuklenen_df = pd.DataFrame(veri_json["tablo_df"])
-                        for _hc_r in ("Halk 1 (%)", "Halk X (%)", "Halk 2 (%)"):
-                            if _hc_r not in yuklenen_df.columns:
-                                yuklenen_df[_hc_r] = np.nan
-                        st.session_state.tablo_baz_df = yuklenen_df.copy()
-                        st.session_state.tablo_df = yuklenen_df.copy()
-                        st.session_state.tablo_versiyon += 1
-                        st.session_state.v19_sablon_koru_bir_tur = True
+                        st.session_state.tablo_df = None
+                        st.session_state.tablo_baz_df = None
+                        st.session_state.secilen_mac_idleri = ids
+                        yeniden_secim = veri_json.get('secilen_15_mac')
+                        if isinstance(yeniden_secim, list) and len(yeniden_secim) == 15:
+                            if [int(x['id']) for x in yeniden_secim] != ids or any(
+                                not all(str(x.get(k, '')).strip() for k in ('ev', 'dep', 'tarih', 'saat')) for x in yeniden_secim
+                            ):
+                                raise ValueError('Yedek 15 maç ayrıntıları eksik veya sırası farklı.')
+                            restored = []
+                            for m in yeniden_secim:
+                                mm = dict(m)
+                                mm['karsilasma'] = f"{mm['ev']} - {mm['dep']}"
+                                mm['label'] = mm.get('label') or mm['karsilasma']
+                                restored.append(mm)
+                            st.session_state.secilen_15_mac = restored
+                            st.session_state.mac_listesi = list(restored)
+                            st.session_state["bulten_onay14"] = True
+                        else:
+                            in_session = st.session_state.get('secilen_15_mac', [])
+                            if len(in_session) != 15 or [int(m['id']) for m in in_session] != ids:
+                                st.session_state.secilen_15_mac = []
+                                st.session_state.mac_listesi = []
+                        st.session_state.v171_api_proof = None
+                        st.session_state.analiz_verisi = av
+                        ham_av = veri_json.get("v211_ham_analiz_verisi")
+                        st.session_state.v211_ham_analiz_verisi = ham_av if (isinstance(ham_av, list) and len(ham_av) == 15) else [dict(v) for v in av]
 
-                    # Halk metni & Kilit haritası (v21.2'den doğrudan, eski v19.0 yedeklerinden tablo_df üzerinden kurtarılır)
-                    _halk_raw_rec = veri_json.get("v20_otopilot_halk_raw")
-                    if not _halk_raw_rec and yuklenen_df is not None and all(c in yuklenen_df.columns for c in ("Halk 1 (%)", "Halk X (%)", "Halk 2 (%)")):
-                        _sdf_h = yuklenen_df.sort_values("Sıra", kind="stable") if "Sıra" in yuklenen_df.columns else yuklenen_df
-                        _h_lines = []
-                        for _, _hr in _sdf_h.iterrows():
-                            if pd.notna(_hr["Halk 1 (%)"]) and pd.notna(_hr["Halk X (%)"]) and pd.notna(_hr["Halk 2 (%)"]):
-                                _h_lines.append(f"{float(_hr['Halk 1 (%)']):g} {float(_hr['Halk X (%)']):g} {float(_hr['Halk 2 (%)']):g}")
-                        if len(_h_lines) == 15:
-                            _halk_raw_rec = "\n".join(_h_lines)
-                    st.session_state.v20_otopilot_halk_raw = str(_halk_raw_rec or "")
-                    st.session_state.v21_iddaa_oran_raw = str(veri_json.get("v21_iddaa_oran_raw") or "")
-                    if veri_json.get("v21_iddaa_oran_mod"):
-                        st.session_state.v21_iddaa_oran_mod = str(veri_json["v21_iddaa_oran_mod"])
+                        yuklenen_df = None
+                        if veri_json.get("tablo_df"):
+                            yuklenen_df = pd.DataFrame(veri_json["tablo_df"])
+                            for _hc_r in ("Halk 1 (%)", "Halk X (%)", "Halk 2 (%)"):
+                                if _hc_r not in yuklenen_df.columns:
+                                    yuklenen_df[_hc_r] = np.nan
+                            st.session_state.tablo_baz_df = yuklenen_df.copy()
+                            st.session_state.tablo_df = yuklenen_df.copy()
+                            st.session_state.tablo_versiyon += 1
+                            st.session_state.v19_sablon_koru_bir_tur = True
 
-                    _kilit_rec = {}
-                    if isinstance(veri_json.get("v21_mac_kilitleri_map"), dict):
-                        for _kk, _kv in veri_json["v21_mac_kilitleri_map"].items():
-                            try:
-                                _kilit_rec[int(_kk)] = str(_kv)
-                            except (ValueError, TypeError):
-                                pass
-                    elif yuklenen_df is not None and "Analiz" in yuklenen_df.columns and "ID" in yuklenen_df.columns:
-                        _ter_map = {
-                            "1": "🔒 Banko 1", "X": "🔒 Banko X", "2": "🔒 Banko 2",
-                            "1-X": "✌️ Çifte 1-X", "1-2": "✌️ Çifte 1-2", "X-2": "✌️ Çifte X-2",
-                            "1-X-2": "🛡️ Kapalı (1-X-2)",
-                        }
-                        for _, _kr in yuklenen_df.iterrows():
-                            _an_s = str(_kr.get("Analiz", ""))
-                            if "🔒 KİLİTLİ (" in _an_s:
-                                _kod = _an_s.split("🔒 KİLİTLİ (", 1)[1].split(")", 1)[0].strip()
-                                if _kod in _ter_map:
-                                    _kilit_rec[int(_kr["ID"])] = _ter_map[_kod]
-                    st.session_state.v21_mac_kilitleri_map = _kilit_rec
-                    st.session_state.v213_kilit_versiyon = int(st.session_state.get("v213_kilit_versiyon", 0)) + 1
-                    if "kilit_kalkani_aktif" in veri_json:
-                        st.session_state.v213_kilit_kalkani_aktif = bool(veri_json["kilit_kalkani_aktif"])
-                    st.session_state.v213_saf_sonuc = None
-                    st.session_state.v213_delta_raporu = None
+                        # Halk metni & Kilit haritası (v21.2'den doğrudan, eski v19.0 yedeklerinden tablo_df üzerinden kurtarılır)
+                        _halk_raw_rec = veri_json.get("v20_otopilot_halk_raw")
+                        if not _halk_raw_rec and yuklenen_df is not None and all(c in yuklenen_df.columns for c in ("Halk 1 (%)", "Halk X (%)", "Halk 2 (%)")):
+                            _sdf_h = yuklenen_df.sort_values("Sıra", kind="stable") if "Sıra" in yuklenen_df.columns else yuklenen_df
+                            _h_lines = []
+                            for _, _hr in _sdf_h.iterrows():
+                                if pd.notna(_hr["Halk 1 (%)"]) and pd.notna(_hr["Halk X (%)"]) and pd.notna(_hr["Halk 2 (%)"]):
+                                    _h_lines.append(f"{float(_hr['Halk 1 (%)']):g} {float(_hr['Halk X (%)']):g} {float(_hr['Halk 2 (%)']):g}")
+                            if len(_h_lines) == 15:
+                                _halk_raw_rec = "\n".join(_h_lines)
+                        st.session_state.v20_otopilot_halk_raw = str(_halk_raw_rec or "")
+                        st.session_state.v21_iddaa_oran_raw = str(veri_json.get("v21_iddaa_oran_raw") or "")
+                        if veri_json.get("v21_iddaa_oran_mod"):
+                            st.session_state.v21_iddaa_oran_mod = str(veri_json["v21_iddaa_oran_mod"])
 
-                    # v21.2 Otopilot paketlerini ve oynanan kuponları (canlı takip için) koruyarak geri yükle
-                    _rest_pk = None
-                    if isinstance(veri_json.get("v20_otopilot_paketler"), dict):
-                        _rest_pk = {}
-                        for _gk, _pv in veri_json["v20_otopilot_paketler"].items():
-                            _pc = dict(_pv)
-                            if isinstance(_pc.get("df"), list):
-                                _pc["df"] = pd.DataFrame(_pc["df"])
-                            if isinstance(_pc.get("garanti"), list):
-                                _pc["garanti"] = np.asarray(_pc["garanti"])
-                            _rest_pk[int(_gk)] = _pc
-                    st.session_state.v20_otopilot_paketler = _rest_pk
-                    st.session_state.v20_otopilot_raporu = veri_json.get("v20_otopilot_raporu")
-                    st.session_state.v20_otopilot_aktif_ayar = veri_json.get("v20_otopilot_aktif_ayar")
-                    _sec_g_rec = veri_json.get("v20_otopilot_secili_garanti")
-                    st.session_state.v20_otopilot_secili_garanti = int(_sec_g_rec) if _sec_g_rec is not None else None
-                    if _sec_g_rec is not None:
-                        st.session_state["v201_garanti_secici_radio"] = int(_sec_g_rec)
+                        _kilit_rec = {}
+                        if isinstance(veri_json.get("v21_mac_kilitleri_map"), dict):
+                            for _kk, _kv in veri_json["v21_mac_kilitleri_map"].items():
+                                try:
+                                    _kilit_rec[int(_kk)] = str(_kv)
+                                except (ValueError, TypeError):
+                                    pass
+                        elif yuklenen_df is not None and "Analiz" in yuklenen_df.columns and "ID" in yuklenen_df.columns:
+                            _ter_map = {
+                                "1": "🔒 Banko 1", "X": "🔒 Banko X", "2": "🔒 Banko 2",
+                                "1-X": "✌️ Çifte 1-X", "1-2": "✌️ Çifte 1-2", "X-2": "✌️ Çifte X-2",
+                                "1-X-2": "🛡️ Kapalı (1-X-2)",
+                            }
+                            for _, _kr in yuklenen_df.iterrows():
+                                _an_s = str(_kr.get("Analiz", ""))
+                                if "🔒 KİLİTLİ (" in _an_s:
+                                    _kod = _an_s.split("🔒 KİLİTLİ (", 1)[1].split(")", 1)[0].strip()
+                                    if _kod in _ter_map:
+                                        _kilit_rec[int(_kr["ID"])] = _ter_map[_kod]
+                        st.session_state.v21_mac_kilitleri_map = _kilit_rec
+                        st.session_state.v213_kilit_versiyon = int(st.session_state.get("v213_kilit_versiyon", 0)) + 1
+                        if "kilit_kalkani_aktif" in veri_json:
+                            st.session_state.v213_kilit_kalkani_aktif = bool(veri_json["kilit_kalkani_aktif"])
+                        st.session_state.v213_saf_sonuc = None
+                        st.session_state.v213_delta_raporu = None
 
-                    st.session_state.uretilen_kuponlar = kupon_arr
-                    st.session_state.son_uretim_ozeti = veri_json.get("son_uretim_ozeti") if kupon_arr is not None else None
-                    st.session_state.v212_yedek_takip_modu = bool(kupon_arr is not None)
-                    st.session_state.canli_sonuclar = list(veri_json.get("canli_sonuclar", ["⏳ Bekliyor"] * 15))
-                    st.session_state.canli_sonuclar_baz = list(st.session_state.canli_sonuclar)
-                    st.session_state.canli_skor_metni = list(veri_json.get("canli_skor_metni", ["-"] * 15))
-                    st.session_state["skor_revision14"] = st.session_state.get("skor_revision14", 0) + 1
-                    st.session_state.son_param_imzasi = veri_json.get("son_param_imzasi")
-                    st.session_state.son_sol_menu_imzasi = veri_json.get("son_sol_menu_imzasi")
-                    st.session_state.v19_ilk_uretim_yapildi = True
-                    _kupon_not = (
-                        f"{len(kupon_arr):,} oynanan kolon 3. sekmede (Sonuç Takibi) anında takip edilmeye hazır!"
-                        if kupon_arr is not None else
-                        "Kupon üretmek için Otopilotu Başlat / KAPSAMA HESAPLA düğmesine basın."
-                    )
-                    st.session_state.v172_restore_notice = (
-                        f"♻️ Oturum yedekten geri yüklendi ({len(_kilit_rec)} kilitli maç"
-                        + (", 15 halk yüzdesi" if st.session_state.v20_otopilot_halk_raw else "")
-                        + f"). {_kupon_not} Yeni denetimli ZIP/TXT dışa aktarımı için taze analiz önerilir."
-                    )
-                    st.toast(f"✅ Oturum geri yüklendi! {_kupon_not}")
-                    st.rerun()
-                except Exception as e:
-                    st.error(f"Yedek dosyası okunamadı: {e}")
+                        # v21.2 Otopilot paketlerini ve oynanan kuponları (canlı takip için) koruyarak geri yükle
+                        _rest_pk = None
+                        if isinstance(veri_json.get("v20_otopilot_paketler"), dict):
+                            _rest_pk = {}
+                            for _gk, _pv in veri_json["v20_otopilot_paketler"].items():
+                                _pc = dict(_pv)
+                                if isinstance(_pc.get("df"), list):
+                                    _pc["df"] = pd.DataFrame(_pc["df"])
+                                if isinstance(_pc.get("garanti"), list):
+                                    _pc["garanti"] = np.asarray(_pc["garanti"])
+                                _rest_pk[int(_gk)] = _pc
+                        st.session_state.v20_otopilot_paketler = _rest_pk
+                        st.session_state.v20_otopilot_raporu = veri_json.get("v20_otopilot_raporu")
+                        st.session_state.v20_otopilot_aktif_ayar = veri_json.get("v20_otopilot_aktif_ayar")
+                        _sec_g_rec = veri_json.get("v20_otopilot_secili_garanti")
+                        st.session_state.v20_otopilot_secili_garanti = int(_sec_g_rec) if _sec_g_rec is not None else None
+                        if _sec_g_rec is not None:
+                            st.session_state["v201_garanti_secici_radio"] = int(_sec_g_rec)
+
+                        st.session_state.uretilen_kuponlar = kupon_arr
+                        st.session_state.son_uretim_ozeti = veri_json.get("son_uretim_ozeti") if kupon_arr is not None else None
+                        st.session_state.v212_yedek_takip_modu = bool(kupon_arr is not None)
+                        st.session_state.canli_sonuclar = list(veri_json.get("canli_sonuclar", ["⏳ Bekliyor"] * 15))
+                        st.session_state.canli_sonuclar_baz = list(st.session_state.canli_sonuclar)
+                        st.session_state.canli_skor_metni = list(veri_json.get("canli_skor_metni", ["-"] * 15))
+                        st.session_state["skor_revision14"] = st.session_state.get("skor_revision14", 0) + 1
+                        st.session_state.son_param_imzasi = veri_json.get("son_param_imzasi")
+                        st.session_state.son_sol_menu_imzasi = veri_json.get("son_sol_menu_imzasi")
+                        st.session_state.v19_ilk_uretim_yapildi = True
+                        _kupon_not = (
+                            f"{len(kupon_arr):,} oynanan kolon 3. sekmede (Sonuç Takibi) anında takip edilmeye hazır!"
+                            if kupon_arr is not None else
+                            "Kupon üretmek için Otopilotu Başlat / KAPSAMA HESAPLA düğmesine basın."
+                        )
+                        st.session_state.v172_restore_notice = (
+                            f"♻️ Oturum yedekten geri yüklendi ({len(_kilit_rec)} kilitli maç"
+                            + (", 15 halk yüzdesi" if st.session_state.v20_otopilot_halk_raw else "")
+                            + f"). {_kupon_not} Yeni denetimli ZIP/TXT dışa aktarımı için taze analiz önerilir."
+                        )
+                        # Restore saved inputs on next rerun, not after widget creation.
+                        st.session_state["v221_pending_widgets"] = _v221_restore_widgets_early(veri_json)
+                        st.toast(f"✅ Oturum geri yüklendi! {_kupon_not}")
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Yedek dosyası okunamadı: {e}")
 
 
 # ==============================================================================
@@ -3518,7 +3543,7 @@ def _cekirdek_hata_riski_hesapla_v211(veriler, sablon, g0_idx_list=None, g0_max_
 
 
 # ==============================================================================
-# v22.0 — Sabit hedef evreni / minimum maliyet denetimi
+# v22.1 — Sabit hedef evreni / minimum maliyet denetimi
 # ==============================================================================
 V22_BANKO_TAVAN = {14: 4, 13: 3, 12: 3}
 
@@ -4285,6 +4310,7 @@ def v20_otopilot_calistir(
         tier_sonuclar.sort(key=lambda x: x["puan_oto"], reverse=True)
         en_iyi = tier_sonuclar[0]
         # Sabit hedefte minimum araması, sonra bağımsız denetim.
+        v221_ilk_kolonlar = en_iyi["garanti"].copy()
         reduced, min_rep = v22_sabit_hedef_minimum(en_iyi["mat"], en_iyi["mat"], en_iyi["garanti"], g_tier, V22_BANKO_TAVAN[g_tier])
         if len(reduced) < len(en_iyi["garanti"]):
             en_iyi["bud"] += len(en_iyi["garanti"]) - len(reduced)
@@ -4295,12 +4321,16 @@ def v20_otopilot_calistir(
                 en_iyi[k] = float(ideal.get(label, 0.0))
             en_iyi["yogunluk_yuzde"] = round(100 * len(reduced)/len(en_iyi["mat"]), 2)
         en_iyi["meta"].update({"optimal": min_rep["optimal"], "alt_sinir": min_rep["alt_sinir"], "v22_minimum": min_rep})
+        v221_temel_kolonlar = en_iyi["garanti"].copy()
         if butce_yukselt_aktif:
             en_iyi = _yogunlastir_ust_kademe_v212(en_iyi)
             if len(en_iyi["garanti"]) != min_rep["son_kolon"]:
                 en_iyi["meta"]["optimal"] = False
         audit22 = v22_kapsam_raporu(en_iyi["garanti"], en_iyi["mat"], en_iyi["ham_ev"], en_iyi["sablon"], en_iyi["s_veriler"], g_tier)
         if not audit22["hedef_tam"] or audit22["gercek_banko"] > V22_BANKO_TAVAN[g_tier] or len(en_iyi["garanti"]) > hedef_k:
+            continue
+        audit22["v221_asamalar"] = {name: {"kolon": len(a), "kapsama": float(100*np.mean(_en_yakin_isabet(a, en_iyi["mat"])>=g_tier)), "sha256": v22_hedef_ozeti(a)} for name, a in (("ilk", v221_ilk_kolonlar), ("temel", v221_temel_kolonlar), ("nihai", en_iyi["garanti"]))}
+        if any(x["kapsama"] != 100.0 for x in audit22["v221_asamalar"].values()):
             continue
         try:
             audit22["dis_hata_denetimi"] = v22_dis_hata_denetimi(en_iyi["garanti"], en_iyi["sablon"], g_tier)
@@ -4370,6 +4400,8 @@ def v20_otopilot_calistir(
             "denetim": den_sec_t,
             "denetim_ham": den_ham_t,
             "v22_denetim": audit22,
+            "v221_ilk_kolonlar": ["".join(row) for row in v221_ilk_kolonlar.tolist()],
+            "v221_temel_kolonlar": ["".join(row) for row in v221_temel_kolonlar.tolist()],
             "v22_hedef_satirlari": ["".join(row) for row in en_iyi["mat"].tolist()],
             "s_veriler": en_iyi["s_veriler"],
             "g_sablon": en_iyi["sablon"],
@@ -5640,6 +5672,9 @@ def v18_kabul_raporu(raw, manifest_bytes, kapi, maclar, tahminler, param_imza,
             if [str(x.get('id')) for x in tahminler]!=[str(x.get('id')) for x in maclar]:
                 strict_issues.append('Tahmin ve bülten maç ID sırası uyuşmuyor.')
                 soft_issues.append('Tahmin ve bülten maç ID sırası uyuşmuyor.')
+        _time_issues = v221_snapshot_issues(maclar, tahminler)
+        strict_issues.extend(_time_issues)
+        soft_issues.extend(_time_issues)
         if not strict_issues:
             kaydet('A04','15 maç tahmin kaynağı ve gerçek API alım zamanı',True,
                    'Güncel API alım ve hesaplama zamanı mevcut.')
@@ -5853,7 +5888,100 @@ def v18_zip_kontrol(zip_bytes, skip_recount=False):
             'txt_sha256':m['txt_sha256'],'matches':len(m['matches']),
             'analyzed_at':report.get('checked_at_utc')}
 
-st.markdown("### 🏆 Spor Toto AI Pro v22.0 — Exact Minimum Cost & Banko Risk Control" if otopilot_modu else "### 🏆 Spor Toto AI Pro v22.0 — Uzman Modu (eski motor)")
+# v22.1 — replay runs in an isolated UI, never alters the live session.
+def v221_snapshot_issues(maclar, tahminler, saved_at=None):
+    issues = []
+    try:
+        if len(maclar) != 15 or len(tahminler) != 15 or len({int(m["id"]) for m in maclar}) != 15:
+            return ["15 benzersiz maç ve tahmin gerekli."]
+        if [int(m["id"]) for m in maclar] != [int(v["id"]) for v in tahminler]:
+            return ["Maç/tahmin sırası farklı."]
+        cutoff = min(v17_utc(f"{m['tarih']}T{m['saat']}:00+03:00") for m in maclar) - pd.Timedelta(minutes=5)
+        saved = v17_utc(saved_at) if saved_at is not None else None
+        if saved is not None and saved >= cutoff:
+            issues.append("Yedek, bülten başlangıcından önce kaydedilmemiş.")
+        for i, v in enumerate(tahminler, 1):
+            try:
+                p = np.array([float(v[k]) for k in ("1", "X", "2")])
+                if not np.isfinite(p).all() or (p <= 0).any() or abs(p.sum()-100) > .5:
+                    raise ValueError("olasılık dağılımı geçersiz")
+                source, snap = [v17_utc(v[k]) for k in ("source_fetched_at", "snapshot_utc")]
+                if pd.isna(source) or pd.isna(snap) or source > snap or max(source,snap) >= cutoff or (saved is not None and max(source,snap)>saved):
+                    raise ValueError("maç öncesi kaynak/snapshot koşulu sağlanmadı")
+            except (KeyError, ValueError, TypeError, OverflowError) as e:
+                issues.append(f"{i}. maç: {e}")
+    except (KeyError, ValueError, TypeError, OverflowError) as e:
+        issues.append(str(e))
+    return issues
+
+
+def v221_replay_input(d):
+    mac = d["secilen_15_mac"]
+    v = d["analiz_verisi"]
+    errors = v221_snapshot_issues(mac, v, d["kayit_zamani_utc"])
+    if [int(x) for x in d["secilen_mac_idleri"]] != [int(m["id"]) for m in mac]:
+        errors.append("Yedek bülten kimlikleri farklı.")
+    if errors:
+        raise ValueError("; ".join(errors))
+    opts = _v221_restore_widgets_early(d)
+    return mac, [dict(x) for x in v], opts
+
+
+def v221_replay_report(d, raw_sha, boost=False):
+    mac, v, opts = v221_replay_input(d)
+    budget, price = opts["v221_budget"], opts["v221_unit_price"]
+    cap = int(Decimal(str(budget)) // Decimal(str(price)))
+    if cap < 1: raise ValueError("Arşiv bütçesi bir kolon için yetersiz.")
+    # Saved final analysis already contains any manual odds adjustments. Never reapply them.
+    df = pd.DataFrame([{"ID":int(x["id"]), "Sıra":i+1, "Halk 1 (%)":x.get("h1"), "Halk X (%)":x.get("hX"), "Halk 2 (%)":x.get("h2")} for i,x in enumerate(v)])
+    hm, bad, hc = tablo_halk_verisi_derle_v191(df) if d.get("v20_otopilot_halk_raw") else ({}, [], None)
+    if bad: raise ValueError("Arşiv halk yüzdeleri geçersiz: " + ", ".join(bad))
+    locks = kilit_coz_detayli_v213(d.get("v21_mac_kilitleri_map") or {}, mac, veriler=v, halk_map=hm, kilit_kalkani_aktif=opts["v213_oto_kilit_kalkan_toggle"], hedef_kolon=cap)
+    report = {"version":"22.1", "scope":"HISTORICAL_ANALYSIS_ONLY", "real_money_approved":False, "analysis_package_eligible":False, "archive_sha256":raw_sha, "saved_at_utc":d["kayit_zamani_utc"], "budget_tl":budget, "unit_price_tl":price, "column_limit":cap, "boost":bool(boost), "source_timing":"ARCHIVE_PRE_KICKOFF_TIMESTAMPS_CONSISTENT_NOT_AUTHENTICATED", "A03_live":"BLOCKED_HISTORICAL_MODE", "A04_archive":"PASS_TIMESTAMP_CONSISTENCY_ONLY", "packages":{}, "unavailable":[], "notes":["Sonuçlar optimizasyona verilmedi; API çağrısı yok.", "Tarihsel yeniden hesaplama; maç öncesi üretilmiş yeni tahmin değildir.", "Hedefler farklıysa maliyet kıyası aynı kapsam anlamına gelmez."]}
+    try:
+        r = v20_otopilot_calistir(v, cap, opts["v20_otopilot_tarz"], halk_map=hm, halk_ctx=hc, kolon_fiyati=price, kilitli_secimler=locks["kilitli_secimler"], g0_aktif=opts["v21_oto_g0_toggle"], butce_yukselt_aktif=bool(boost), zorunlu_g0_ids=locks["zorunlu_g0_ids"])
+    except RuntimeError as e:
+        if not str(e).startswith("Bu bütçe ve kesin banko"):
+            raise
+        report["unavailable"] = [14,13,12]; report["search_note"] = str(e); return report
+    for g,p in r["paketler"].items():
+        a = np.asarray(p["garanti"])
+        audit = p["v22_denetim"]
+        base = p["ozet"]["v221_temel_kolonlar"]
+        target = np.array([list(x) for x in p["ozet"]["v22_hedef_satirlari"]])
+        base_a = np.array([list(x) for x in base])
+        if len(a)>cap or len(np.unique(a,axis=0))!=len(a) or audit["gercek_banko"]>V22_BANKO_TAVAN[g] or not np.all(_en_yakin_isabet(a,target)>=g) or not np.all(_en_yakin_isabet(base_a,target)>=g):
+            raise ValueError("Tarihsel bağımsız kontrol başarısız.")
+        report["packages"][str(g)] = {"columns":len(a),"cost_tl":float(Decimal(len(a))*Decimal(str(price))),"base_columns":len(base),"added_columns":len(a)-len(base),"audit":audit,"minimum":p["v22_minimum"],"old_columns":len((d.get("v20_otopilot_paketler") or {}).get(str(g),{}).get("garanti",[]))}
+    report["unavailable"] = [g for g in (14,13,12) if str(g) not in report["packages"]]
+    return report
+
+
+if v221_historical:
+    st.title("v22.1 — Tarihsel test / dondurulmuş veri")
+    st.warning("Yalnız geçmiş inceleme. API yenileme, canlı onay, kupon TXT/ZIP dışa aktarımı ve ödeme yok.")
+    f = st.file_uploader("Orijinal maç öncesi JSON yedeği", type=["json"], key="v221_archive")
+    if f is not None:
+        try:
+            raw = f.getvalue(); sha = hashlib.sha256(raw).hexdigest(); d = json.loads(raw.decode("utf-8-sig"))
+            mac, v, opts = v221_replay_input(d)
+            st.success("Arşiv zamanları maç öncesiyle tutarlı (kaynak otantikliği bağımsız doğrulanmadı).")
+            st.write(f"Kayıt: {d['kayit_zamani_utc']} | Bütçe: {opts['v221_budget']:g} TL | Birim: {opts['v221_unit_price']:g} TL")
+            st.caption("Arşivdeki G0, kilitler, halk ve model olasılıkları korunur. Ek yoğunlaştırma bu ekonomik testte kapalıdır; eski arşiv ayarı ayrıca kayıtlıdır.")
+            if st.button("Dondurulmuş verilerle tarihsel testi çalıştır", type="primary", key="v221_replay_run"):
+                with st.spinner("Tarihsel matematiksel denetim"):
+                    st.session_state["v221_replay_result"] = (sha, v221_replay_report(d, sha, boost=False))
+            rr = st.session_state.get("v221_replay_result")
+            if rr and rr[0] == sha:
+                report = rr[1]
+                st.dataframe(pd.DataFrame([{"Hedef":g,"Kolon":p["columns"],"Maliyet (TL)":p["cost_tl"],"Banko":p["audit"]["gercek_banko"],"Filtreli %":p["audit"]["filtreli_kapsama"],"Ham %":p["audit"]["ham_kapsama"]} for g,p in report["packages"].items()]), use_container_width=True)
+                if report["unavailable"]: st.info(f"Aday bulunamayan hedefler: {report['unavailable']}. İmkânsızlık ispatı değildir.")
+                st.download_button("Tarihsel denetim raporu JSON", json.dumps(report, ensure_ascii=False, indent=2), file_name="SPOR_TOTO_V221_TARIHSEL_DENETIM.json", mime="application/json")
+        except Exception as e:
+            st.error(f"Tarihsel test reddedildi: {e}")
+    st.stop()
+
+st.markdown("### 🏆 Spor Toto AI Pro v22.1 — Exact Minimum Cost & Banko Risk Control" if otopilot_modu else "### 🏆 Spor Toto AI Pro v22.1 — Uzman Modu (eski motor)")
 _secili = len(st.session_state.secilen_15_mac)
 _analiz_var = st.session_state.analiz_verisi is not None
 _kolon_var = st.session_state.uretilen_kuponlar is not None and len(st.session_state.uretilen_kuponlar) > 0
@@ -6504,6 +6632,8 @@ with tab_uretim:
             if (_oto_baslat or _oto_api_yenile) and not _oto_buton_engel:
                 with st.spinner("🤖 3'lü Otopilot çalışıyor: 14, 13 ve 12 Garanti sistemleri kapalı-maç korumasıyla ayrı ayrı hazırlanıyor..."):
                     try:
+                        if min(v17_utc(f"{m['tarih']}T{m['saat']}:00+03:00") for m in st.session_state.secilen_15_mac) <= pd.Timestamp.now(tz="UTC") + pd.Timedelta(minutes=5):
+                            raise ValueError("Bülten başlamış veya emniyet sınırında. Sol menüden Tarihsel test moduna geçin; oranlar yenilenmedi.")
                         _sec_ids_now = [int(m["id"]) for m in st.session_state.secilen_15_mac]
                         _analiz_guncel_mi = (
                             st.session_state.analiz_verisi is not None
@@ -6856,7 +6986,7 @@ with tab_uretim:
                     _paketler_o = st.session_state.get("v20_otopilot_paketler") or {}
                     _mevcut_tiers = [g for g in (14, 13, 12) if g in _paketler_o]
                     if len(_mevcut_tiers) >= 1:
-                        st.caption("v22.0: 14G en çok 4, 13G/12G en çok 3 gerçek banko. Yüzdeler filtreli hedef içindir; gerçek sonuç garantisi değildir.")
+                        st.caption("v22.1: 14G en çok 4, 13G/12G en çok 3 gerçek banko. Yüzdeler filtreli hedef içindir; gerçek sonuç garantisi değildir.")
                         _eksik22 = [str(g) for g in (14, 13, 12) if g not in _mevcut_tiers]
                         if _eksik22: st.warning("Bu koşullarda doğrulanmış paket bulunamadı: " + ", ".join(_eksik22) + " hedef. Bütçe veya banko sınırı otomatik aşılmadı.")
                         _onerilen_g_o = int(_oto_rep.get("onerilen_garanti", _ozet_o["garanti_derecesi"]))
