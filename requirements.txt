@@ -6,3 +6,4 @@ scipy
 pandas
 openpyxl
 xlsxwriter
+scikit-learn
