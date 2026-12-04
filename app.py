@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v22.2 — Independent Exact Audit Engine",
+    page_title="Spor Toto AI Pro v23.0 — Football Performance Research",
     page_icon="🏆",
     layout="wide"
 )
@@ -329,7 +329,7 @@ if v221_historical:
 
 if not v221_historical:
     with st.sidebar:
-        st.markdown("## 🏆 Spor Toto AI v22.2")
+        st.markdown("## 🏆 Spor Toto AI v23.0")
         st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
         st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
@@ -6216,6 +6216,336 @@ def v221_replay_report(d, raw_sha, boost=False):
     return report
 
 
+# ==============================================================================
+# v23.0 — FOOTBALL PERFORMANCE RESEARCH (shadow / analysis only)
+# v22.2 production, mathematical coverage, budget and historical schemas unchanged.
+# ==============================================================================
+import time as _v23_time
+
+V23_BASE = 'https://v3.football.api-sports.io/'
+V23_KEYS = {
+    'expectedgoals':'xg','xg':'xg','shotsongoal':'sot','totalshots':'shots',
+    'shotsinsidebox':'insidebox','ballpossession':'possession','passes':'passes',
+    'passesaccurate':'accurate_passes','passes':'passes','passpercentage':'pass_pct',
+    'passespercent':'pass_pct','cornerkicks':'corners','goalkeepersaves':'saves',
+    'bigchances':'big_chances','bigchancescreated':'big_chances',
+    'touchesinoppositionbox':'box_touches','nonpenaltyexpectedgoals':'npxg',
+    'npxg':'npxg','postshotexpectedgoals':'psxg','psxg':'psxg',
+    'ppda':'ppda','oppda':'oppda','fieldtilt':'field_tilt',
+    'setpieceexpectedgoals':'setpiece_xg',
+}
+
+
+def v23_num(x):
+    try:
+        v=float(str(x).strip().replace('%',''))
+        return v if math.isfinite(v) and v>=0 else None
+    except (ValueError,TypeError):
+        return None
+
+
+def v23_stats(row):
+    result={}
+    for field in row.get('statistics') or []:
+        raw=str(field.get('type','')).lower()
+        key=re.sub(r'[^a-z0-9]','',raw)
+        if raw.strip()=='passes %': key='passespercent'
+        name=V23_KEYS.get(key)
+        v=v23_num(field.get('value'))
+        if name and v is not None:
+            if name in ('possession','pass_pct','field_tilt') and v>100: continue
+            if name in ('xg','npxg','psxg','setpiece_xg') and v>20: continue
+            result[name]=v
+    return result
+
+
+def v23_prob(lh,la):
+    # Independent Poisson score matrix. Not a calibrated Dixon-Coles model.
+    def pmf(l):
+        p=[math.exp(-l)]
+        for k in range(1,25): p.append(p[-1]*l/k)
+        return np.asarray(p)
+    if not all(math.isfinite(x) and 0<x<=8 for x in (lh,la)): raise ValueError('Lambda geçersiz')
+    m=np.outer(pmf(lh),pmf(la));m/=m.sum()
+    return np.array([np.tril(m,-1).sum(),np.trace(m),np.triu(m,1).sum()])
+
+
+def v23_stamp(item):
+    return pd.to_datetime(item['fixture']['date'],utc=True)
+
+
+@st.cache_data(ttl=1800,show_spinner=False,max_entries=3500)
+def _v23_cached(key,endpoint,params):
+    # Only actual network requests are paced. Exceptions are not cached.
+    _v23_time.sleep(.35)
+    r=requests.get(V23_BASE+endpoint,params=dict(params),headers={'x-apisports-key':key},timeout=15)
+    r.raise_for_status(); payload=r.json()
+    if payload.get('errors'): raise RuntimeError('API yanıtında hata: '+str(payload['errors'])[:200])
+    if not isinstance(payload.get('response'),list): raise ValueError('API response listesi bulunamadı')
+    return payload['response'],r.headers.get('x-ratelimit-requests-remaining'),datetime.now(timezone.utc).isoformat()
+
+
+class V23Client:
+    def __init__(self,key,limit=600):
+        self.key=key;self.limit=limit;self.calls=0;self.remaining=None;self.memo={};self.errors=[];self.stopped=False
+    def get(self,endpoint,**params):
+        k=(endpoint,tuple(sorted(params.items())))
+        if k in self.memo: return self.memo[k]
+        if self.stopped or self.calls>=self.limit: return None
+        self.calls+=1
+        try:
+            data,remaining,stamp=_v23_cached(self.key,*k)
+            if remaining is not None:
+                self.remaining=int(remaining)
+                if self.remaining<=100: self.stopped=True
+            self.memo[k]=data
+            return data
+        except Exception as exc:
+            self.errors.append(f'{endpoint}: {type(exc).__name__} / {str(exc)[:180]}')
+            if isinstance(exc,requests.HTTPError) and exc.response is not None and exc.response.status_code in (401,403,429): self.stopped=True
+            if len(self.errors)>=15: self.stopped=True
+            self.memo[k]=None
+            return None
+
+
+def v23_team_side(item,team):
+    for side,other in [('home','away'),('away','home')]:
+        if item['teams'][side]['id']==team: return side,other
+    raise ValueError('Takım fikstürde yok')
+
+
+def v23_history_row(item,team,stats,events):
+    side,other=v23_team_side(item,team); opp=item['teams'][other]['id']
+    # Finished regular-time games only; no penalty shoot-outs or extra time.
+    hg=v23_num(item['goals'][side]);ag=v23_num(item['goals'][other])
+    if hg is None or ag is None or hg%1 or ag%1: raise ValueError('Skor yok')
+    byid={x.get('team',{}).get('id'):v23_stats(x) for x in (stats or [])}
+    own=byid.get(team,{});against=byid.get(opp,{})
+    r={'id':int(item['fixture']['id']),'date':v23_stamp(item).isoformat(),'venue':side,'gf':hg,'ga':ag,
+       'points':3 if hg>ag else 1 if hg==ag else 0,**own}
+    for k in ('xg','npxg','psxg','big_chances','setpiece_xg','sot','shots','insidebox'):
+        if k in against:r[k+'_against']=against[k]
+    if 'xg' in own and 'xg' in against:
+        p=v23_prob(max(.01,min(8,own['xg'])),max(.01,min(8,against['xg'])))
+        r['xpts_poisson']=float(3*p[0]+p[1]);r['goals_minus_xg']=hg-own['xg']
+    if 'psxg' in against:r['psxg_minus_ga']=against['psxg']-ag
+    # Use only reconciled goal events; absent or incomplete events are NOT zero.
+    valid=[]
+    if isinstance(events,list):
+        for e in events:
+            if e.get('type')!='Goal' or str(e.get('detail','')).lower() in ('missed penalty','penalty missed'):continue
+            tid=e.get('team',{}).get('id');minute=v23_num(e.get('time',{}).get('elapsed'))
+            extra=v23_num(e.get('time',{}).get('extra')) or 0
+            if tid in (team,opp) and minute is not None:valid.append((minute,extra,tid))
+        valid.sort(key=lambda e:(e[0],e[1]))
+        if sum(x[2]==team for x in valid)==hg and sum(x[2]==opp for x in valid)==ag:
+            r['events_verified']=True;r['first_goal']=None if not valid else int(valid[0][2]==team)
+            if valid and valid[0][2]==team:r['points_after_first_for']=r['points']
+            if valid and valid[0][2]==opp:r['points_after_first_against']=r['points']
+            r['early_goals']=sum(x[2]==team and x[0]<=15 for x in valid)
+            r['late_goals']=sum(x[2]==team and x[0]>=75 for x in valid)
+    return r
+
+
+def v23_summary(rows):
+    if not rows:return {'n':0,'mean':{},'counts':{},'home_n':0,'away_n':0,'venue_means':{},'venue_counts':{}}
+    skip={'id','date','venue','events_verified'};keys=sorted(set().union(*(set(r) for r in rows))-skip)
+    def group(rs):
+        means={};counts={}
+        for k in keys:
+            values=[float(r[k]) for r in rs if r.get(k) is not None]
+            if values: means[k]=float(np.mean(values));counts[k]=len(values)
+        return means,counts
+    means,counts=group(rows);ven={};vc={}
+    for side in ('home','away'):ven[side],vc[side]=group([r for r in rows if r['venue']==side])
+    return {'n':len(rows),'mean':means,'counts':counts,'home_n':sum(r['venue']=='home' for r in rows),
+            'away_n':sum(r['venue']=='away' for r in rows),'venue_means':ven,'venue_counts':vc}
+
+
+def v23_model(home,away):
+    # Predeclared exploratory rule; no fitted coefficients, no payout advice.
+    # At least 5 regular-time matches each; xG only when paired xG coverage >=5 each.
+    if min(len(home),len(away))<5:return None
+    xrows=lambda rs:[r for r in rs if 'xg' in r and 'xg_against' in r]
+    hx,ax=xrows(home),xrows(away)
+    use_xg=min(len(hx),len(ax))>=5
+    h,a=(hx,ax) if use_xg else (home,away)
+    forkey,againstkey=('xg','xg_against') if use_xg else ('gf','ga')
+    def estimate(rs,key,venue):
+        # Recent form half-life 4 matches; venue upweight; 2 pseudo-games of shrinkage
+        # toward the pooled observed rate (not a fake per-match statistic).
+        weights=np.array([2**(-i/4)*(1.5 if r['venue']==venue else 1.) for i,r in enumerate(rs)])
+        vals=np.array([r[key] for r in rs]);return float(weights@vals),float(weights.sum())
+    prior=float(np.mean([r[k] for r in h+a for k in (forkey,againstkey)]))
+    def avg(rs,k,venue):
+        s,w=estimate(rs,k,venue);return (s+2*prior)/(w+2)
+    lh=max(.05,min(6.,(avg(h,forkey,'home')+avg(a,againstkey,'away'))/2))
+    la=max(.05,min(6.,(avg(a,forkey,'away')+avg(h,againstkey,'home'))/2))
+    return {'method':'xG Poisson (deneysel)' if use_xg else 'Skor Poisson (deneysel; xG yetersiz)',
+            'lambda_home':lh,'lambda_away':la,'p':(v23_prob(lh,la)*100).tolist(),'n_home':len(h),'n_away':len(a)}
+
+
+def v23_collect(matches,key):
+    now=pd.Timestamp.now(tz='UTC');client=V23Client(key);progress=st.progress(0,text='v23: fikstürler doğrulanıyor')
+    try:
+        ids=[int(m['id']) for m in matches]
+        if len(ids)!=15 or len(set(ids))!=15: raise ValueError('15 farklı maç seçilmelidir.')
+        current=client.get('fixtures',ids='-'.join(map(str,ids))) or []
+        byid={int(f['fixture']['id']):f for f in current}
+        if set(byid)!=set(ids):raise ValueError('API 15 fikstürün tamamını doğrulamadı.')
+        for m in matches:
+            f=byid[int(m['id'])];kick=v23_stamp(f)
+            if f['fixture']['status']['short']!='NS' or kick<=now+pd.Timedelta(minutes=30):raise ValueError('Maç başladı veya 30 dakikadan az kaldı; maç öncesi kayıt yapılamaz.')
+            if f['teams']['home']['name']!=m['ev'] or f['teams']['away']['name']!=m['dep']:raise ValueError('Takım eşleşmesi uyuşmuyor.')
+            if kick.tz_convert('Europe/Istanbul').strftime('%Y-%m-%d %H:%M')!=f"{m['tarih']} {m['saat']}":raise ValueError('Fikstür saati uyuşmuyor; bülteni yenileyin.')
+        team_hist={}; detail_ids=set();coverage={}
+        for f in current:
+            lig=f['league'];lk=(lig['id'],lig['season'])
+            if lk not in coverage:
+                cov=client.get('leagues',id=lk[0],season=lk[1])
+                coverage[lk]=next((s.get('coverage') for l in (cov or []) for s in l.get('seasons',[]) if s.get('year')==lk[1]),None)
+            for side in ('home','away'):
+                tid=f['teams'][side]['id']
+                if tid in team_hist:continue
+                hist=client.get('fixtures',team=tid,last=12,status='FT') or []
+                clean={}
+                for item in hist:
+                    try:
+                        if item['fixture']['status']['short']=='FT' and v23_stamp(item)<now-pd.Timedelta(hours=6):
+                            v23_team_side(item,tid);clean[int(item['fixture']['id'])]=item
+                    except (KeyError,TypeError,ValueError):continue
+                team_hist[tid]=sorted(clean.values(),key=v23_stamp,reverse=True)[:8]
+                detail_ids.update(int(x['fixture']['id']) for x in team_hist[tid])
+        detail={};dids=sorted(detail_ids)
+        for offset in range(0,len(dids),20):
+            batch=client.get('fixtures',ids='-'.join(map(str,dids[offset:offset+20]))) or []
+            detail.update({int(x['fixture']['id']):x for x in batch})
+        rows_by_team={}
+        for i,(tid,hist) in enumerate(team_hist.items()):
+            rows=[]
+            for orig in hist:
+                fid=int(orig['fixture']['id']);d=detail.get(fid,orig)
+                if d.get('fixture',{}).get('status',{}).get('short')!='FT':continue
+                stats=d.get('statistics') or client.get('fixtures/statistics',fixture=fid)
+                ev=d.get('events') or client.get('fixtures/events',fixture=fid)
+                try:rows.append(v23_history_row(orig,tid,stats,ev))
+                except (KeyError,TypeError,ValueError):continue
+            rows_by_team[tid]=rows
+            progress.progress(.15+.55*(i+1)/len(team_hist),text=f'v23: takım geçmişi {i+1}/{len(team_hist)}')
+        results=[]
+        for i,m in enumerate(matches):
+            f=byid[int(m['id'])];fid=int(m['id']);ht=f['teams']['home']['id'];at=f['teams']['away']['id'];kick=v23_stamp(f)
+            h=rows_by_team[ht];a=rows_by_team[at];model=v23_model(h,a)
+            # Direct market reference, independent from manual odds and the production state.
+            odds=client.get('odds',fixture=fid) or []; triples=[]; seen=set()
+            for o in odds:
+                for bureau in o.get('bookmakers',[]):
+                    bid=bureau.get('id')
+                    if bid is None or bid in seen:continue
+                    for bet in bureau.get('bets',[]):
+                        if bet.get('id')!=1 and bet.get('name')!='Match Winner':continue
+                        vals={x.get('value'):v23_num(x.get('odd')) for x in bet.get('values',[])}
+                        p=[vals.get(k) for k in ('Home','Draw','Away')]
+                        if all(x is not None and x>1 for x in p):
+                            triples.append(marj_arindir(*p));seen.add(bid)
+                        break
+                    if len(triples)>=10:break
+                if len(triples)>=10:break
+            market=None
+            if triples:
+                p=np.median(triples,axis=0);market=(100*p/p.sum()).tolist()
+            inj=client.get('injuries',fixture=fid)
+            injuries=None if inj is None else [{'team':x.get('team',{}).get('name'),'player':x.get('player',{}).get('name'),'type':x.get('player',{}).get('type'),'reason':x.get('player',{}).get('reason')} for x in inj]
+            lineups=client.get('fixtures/lineups',fixture=fid)
+            formations=None if lineups is None else [{'team':x.get('team',{}).get('name'),'formation':x.get('formation')} for x in lineups]
+            lk=(f['league']['id'],f['league']['season']);stand=client.get('standings',league=lk[0],season=lk[1]); ranks={}
+            for item in stand or []:
+                for group in item.get('league',{}).get('standings',[]):
+                    for r in group:
+                        tid=r.get('team',{}).get('id')
+                        if tid in (ht,at):ranks[str(tid)]={'rank':r.get('rank'),'points':r.get('points'),'description':r.get('description'),'group':r.get('group')}
+            def rest(tid):
+                hist=team_hist[tid]
+                return None if not hist else (kick-v23_stamp(hist[0])).total_seconds()/86400
+            # Experimental fixed blend only for comparison; not calibrated or passed to v22.2.
+            hybrid=None if market is None or model is None else (.8*np.array(market)+.2*np.array(model['p'])).tolist()
+            results.append({'match_id':fid,'match':m['karsilasma'],'league':str(m.get('lig','')),'kickoff_utc':kick.isoformat(),
+                'home_id':ht,'away_id':at,'home':v23_summary(h),'away':v23_summary(a),'home_history':h,'away_history':a,
+                'model':model,'market':market,'hybrid_test':hybrid,'bookmakers':len(triples),'injuries':injuries,'formations':formations,
+                'standings_context':ranks,'home_rest_kickoff_days':rest(ht),'away_rest_kickoff_days':rest(at),'coverage_declared':coverage[lk]})
+            progress.progress(.7+.3*(i+1)/15,text=f'v23: karşılaştırma {i+1}/15')
+        saved=pd.Timestamp.now(tz='UTC')
+        if any(saved>=pd.Timestamp(r['kickoff_utc'])-pd.Timedelta(minutes=30) for r in results):raise ValueError('Analiz tamamlandığında 30 dakika güvenlik aralığı kalmadı; kayıt oluşturulmadı.')
+        return {'version':'23.0-shadow','snapshot_utc':saved.isoformat(),'started_utc':now.isoformat(),'records':results,
+                'request_upper_bound':client.calls,'reported_remaining':client.remaining,'api_errors':client.errors,'request_stopped':client.stopped,
+                'status':'RESEARCH_ONLY_NOT_CALIBRATED','market_source':'API odds, max 10 distinct bookmakers, no sharp-book verification'}
+    finally:progress.empty()
+
+
+def v23_score_snapshot(snapshot,outcomes,now=None):
+    now=pd.Timestamp.now(tz='UTC') if now is None else pd.Timestamp(now)
+    if snapshot.get('version')!='23.0-shadow':raise ValueError('v23 araştırma kaydı gerekli.')
+    records=snapshot['records'];stamp=pd.to_datetime(snapshot['snapshot_utc'],utc=True)
+    if len(records)!=15 or len({int(r['match_id']) for r in records})!=15:raise ValueError('15 benzersiz kayıt gerekli.')
+    if not {'match_id','result'}<=set(outcomes):raise ValueError('CSV: match_id,result alanları gerekli.')
+    if outcomes['match_id'].duplicated().any():raise ValueError('Mükerrer maç sonucu.')
+    labels={int(r.match_id):str(r.result).strip().upper().replace('0','X') for r in outcomes.itertuples()}
+    if set(labels)!={int(r['match_id']) for r in records} or not set(labels.values())<={'1','X','2'}:raise ValueError('15 maçın tamamı ve 1/X/2 sonuçları gerekli.')
+    pairs=[]
+    for r in records:
+        kick=pd.to_datetime(r['kickoff_utc'],utc=True)
+        if stamp>=kick-pd.Timedelta(minutes=30) or now<kick+pd.Timedelta(hours=3):raise ValueError('Kayıt zamanı veya maç bitiş aralığı geçersiz.')
+        if r.get('market') is not None and r.get('model') and r.get('hybrid_test') is not None:pairs.append(r)
+    if not pairs:raise ValueError('Ortak piyasa/model örneklemi yok.')
+    y=np.array([{'1':0,'X':1,'2':2}[labels[int(r['match_id'])]] for r in pairs]);rows=[]
+    for name,extract in [('Piyasa',lambda r:r['market']),('Bağımsız',lambda r:r['model']['p']),('Deneysel hibrit',lambda r:r['hybrid_test'])]:
+        p=np.array([extract(r) for r in pairs],float)
+        if p.shape!=(len(pairs),3) or not np.isfinite(p).all() or (p<0).any() or not np.allclose(p.sum(1),100,atol=.1):raise ValueError('Olasılıklar geçersiz.')
+        rows.append({'model':name,**v172_metrics(p,y)})
+    return rows
+
+
+def v23_panel(api_key):
+    st.subheader('v23.0 — Futbol Performans Laboratuvarı')
+    st.info('Araştırma / gölge mod: v22.2 üretim olasılıkları, bankolar ve kolonlar değişmez. Deneysel model kalibre edilmemiştir.')
+    st.caption('Son 8 bitmiş normal süre maçı; xG varsa bağımsız Poisson, yoksa geçmiş skor modeli. Kadro, taktik ve maç senaryosu ölçümleri ayrı teşhis verileridir; henüz tahmine katılmaz.')
+    matches=st.session_state.secilen_15_mac
+    if st.button('15 maçın performans verilerini getir',key='v23_run',disabled=not api_key or len(matches)!=15):
+        st.session_state.pop('v23_snapshot',None)
+        try:st.session_state['v23_snapshot']=v23_collect(matches,api_key)
+        except Exception as e:st.error(f'v23 analiz durdu: {e}')
+    snapshot=st.session_state.get('v23_snapshot')
+    if snapshot:
+        records=snapshot['records']
+        if [int(m['id']) for m in matches]!=[int(r['match_id']) for r in records]:st.warning('Bu kayıt önceki bültene ait; yeni bülten için analizi yeniden çalıştırın.')
+        st.caption(f"Kayıt: {snapshot['snapshot_utc']} • Sorgu üst sınır sayacı: {snapshot['request_upper_bound']} • Son bildirilen kota: {snapshot['reported_remaining']}")
+        if snapshot['request_stopped'] or snapshot['api_errors']:st.warning('Bazı kaynaklar eksik veya kota koruması etkin; eksik değerler doldurulmadı.')
+        def fmt(p):return '—' if p is None else ' / '.join(f'{x:.1f}' for x in p)
+        overview=[]
+        for r in records:
+            h,a=r['home'],r['away'];m=r['model']
+            overview.append({'Maç':r['match'],'Geçmiş E/D':f"{h['n']}/{a['n']}",'xG E/D':f"{h['counts'].get('xg',0)}/{a['counts'].get('xg',0)}",'Piyasa 1/X/2':fmt(r['market']),'Bağımsız 1/X/2':fmt(m['p'] if m else None),'Deneysel hibrit':fmt(r['hybrid_test']),'Model':m['method'] if m else 'Yetersiz veri'})
+        st.dataframe(pd.DataFrame(overview),hide_index=True,use_container_width=True)
+        st.download_button('Maç öncesi araştırma kaydını indir (JSON)',json.dumps(snapshot,ensure_ascii=False,indent=2,allow_nan=False).encode(),'SPOR_TOTO_V23_PERFORMANS_KAYDI.json','application/json',key='v23_download')
+        st.download_button('Sonuç giriş şablonu (CSV)',pd.DataFrame([{'match_id':r['match_id'],'result':''} for r in records]).to_csv(index=False).encode(),'V23_SONUCLAR.csv','text/csv',key='v23_outcomes')
+        with st.expander('Takım metrikleri ve veri kapsamı',expanded=False):
+            for r in records:
+                st.markdown('**'+r['match']+'**')
+                h,a=r['home'],r['away'];keys=sorted(set(h['mean'])|set(a['mean']))
+                st.dataframe(pd.DataFrame([{'Metrik':k,'Ev ort.':h['mean'].get(k),'Ev n':h['counts'].get(k,0),'Dep ort.':a['mean'].get(k),'Dep n':a['counts'].get(k,0),'Ev kendi saha':h['venue_means'].get('home',{}).get(k),'Dep deplasman':a['venue_means'].get('away',{}).get(k)} for k in keys]),hide_index=True,use_container_width=True)
+                st.write({'Kadro eksikleri (API kaydı; boş liste kesin eksiksiz demek değildir)':r['injuries'],'Diziliş (varsa)':r['formations'],'Puan tablosu':r['standings_context'],'Başlama saatleri arası gün E/D':[r['home_rest_kickoff_days'],r['away_rest_kickoff_days']],'Beyan edilen lig kapsamı':r['coverage_declared']})
+        with st.expander('API hata günlüğü'):st.write(snapshot['api_errors'])
+    st.markdown('#### Maç sonrası aynı örneklemde bağımsız karşılaştırma')
+    rec=st.file_uploader('Önceden kaydedilmiş v23 JSON',type=['json'],key='v23_eval_rec')
+    out=st.file_uploader('Tamamlanmış maçlar için sonuç CSV (match_id,result)',type=['csv'],key='v23_eval_out')
+    if st.button('Brier / Log Loss / isabet karşılaştır',key='v23_eval',disabled=not(rec and out)):
+        try:
+            scores=v23_score_snapshot(json.loads(rec.getvalue()),pd.read_csv(out,dtype={'result':str}))
+            st.dataframe(pd.DataFrame(scores),hide_index=True,use_container_width=True)
+            st.caption('Yalnız ortak örneklem. Brier ve Log Loss düşük, isabet yüksek olduğunda daha iyi. Kullanıcının sağladığı sonuç ve kayıt zamanı bağımsız olarak doğrulanmış değildir; tek bülten kalibrasyon için yetersizdir.')
+        except Exception as e:st.error(f'Değerlendirme durdu: {e}')
+
+
 if v221_historical:
     st.title("v22.2 — Tarihsel test / dondurulmuş veri")
     st.warning("Yalnız geçmiş inceleme. API yenileme, canlı onay, kupon TXT/ZIP dışa aktarımı ve ödeme yok.")
@@ -6291,10 +6621,11 @@ else:
     st.info("**Kısa yol (Uzman):** 15 maç seç → **Analizi Başlat** → **Bütçeme Göre Otomatik Kur** → **KAPSAMA HESAPLA** → bülten onayı → **2. Dosyaları İndir**.")
 
 # Günlük işler 3 sekmede. Diğer 5 özgün bölüm silinmedi; yalnız ileri araçlara taşındı.
-tab_uretim, tab_acceptance, tab_takip = st.tabs([
+tab_uretim, tab_acceptance, tab_takip, tab_v23 = st.tabs([
     "🚀 1. Otopilot Sihirbazı" if otopilot_modu else "⚽ 1. Maçlar ve Kolonlar",
     "📥 2. Dosyaları İndir",
-    "📡 3. Sonuç Takibi"
+    "📡 3. Sonuç Takibi",
+    "⚽ 4. Futbol Performans (v23)"
 ])
 with st.expander("🔬 GELİŞMİŞ ARAÇLAR — teknik inceleme, önizleme ve testler", expanded=False):
     tab_txt153, tab_otomasyon, tab_backtest, tab_antipublic, tab_math181 = st.tabs([
@@ -9016,3 +9347,7 @@ with tab_math181:
         except (ValueError,TypeError,KeyError,UnicodeError,zipfile.BadZipFile,OverflowError) as exc:
             st.error('Denetim engellendi: '+str(exc))
     st.caption('Büyük evren tam sayımı 300.000 ham senaryoya kadar desteklenir. Kapsama yalnız şablon evrenindedir; bülten doğruluğunu, tahmin kalibrasyonunu veya ödeme sonucunu kanıtlamaz.')
+
+
+with tab_v23:
+    v23_panel(api_key)
