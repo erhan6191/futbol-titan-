@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v23.0 — Football Performance Research",
+    page_title="Spor Toto AI Pro v23.1 — Flexible Data Audit",
     page_icon="🏆",
     layout="wide"
 )
@@ -317,7 +317,9 @@ _v221_pending = st.session_state.pop("v221_pending_widgets", None)
 if isinstance(_v221_pending, dict):
     for _key, _val in _v221_pending.items():
         st.session_state[_key] = _val
-v221_historical = st.sidebar.radio("İşlem türü", ["Normal kullanım", "Tarihsel test (yalnız analiz)"], key="v221_mode") == "Tarihsel test (yalnız analiz)"
+v231_mode = st.sidebar.radio("İşlem türü", ["Normal kullanım", "Tarihsel test (yalnız analiz)", "Serbest veri denetimi (v23.1)"], key="v221_mode")
+v221_historical = v231_mode == "Tarihsel test (yalnız analiz)"
+v231_audit = v231_mode == "Serbest veri denetimi (v23.1)"
 
 # v22.2: Historical replay does not instantiate the normal sidebar.
 # Initialize the same risk thresholds used by the normal Otopilot, without
@@ -327,9 +329,9 @@ if v221_historical:
     risk_gap = int(V20_VARSAYILAN_OTOPILOT_AYAR["risk_gap"])
     risk_spread = float(V20_VARSAYILAN_OTOPILOT_AYAR["risk_spread"])
 
-if not v221_historical:
+if not v221_historical and not v231_audit:
     with st.sidebar:
-        st.markdown("## 🏆 Spor Toto AI v23.0")
+        st.markdown("## 🏆 Spor Toto AI v23.1")
         st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
         st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
@@ -6545,6 +6547,152 @@ def v23_panel(api_key):
             st.caption('Yalnız ortak örneklem. Brier ve Log Loss düşük, isabet yüksek olduğunda daha iyi. Kullanıcının sağladığı sonuç ve kayıt zamanı bağımsız olarak doğrulanmış değildir; tek bülten kalibrasyon için yetersizdir.')
         except Exception as e:st.error(f'Değerlendirme durdu: {e}')
 
+
+# v23.1 — Separate, read-only API coverage audit. No predictions or production state writes.
+def v231_data_audit(ids, key):
+    ids = [int(x) for x in ids]
+    if len(ids) != 15 or len(set(ids)) != 15 or min(ids) <= 0:
+        raise ValueError('15 farklı geçerli fikstür kimliği gerekli.')
+    started = pd.Timestamp.now(tz='UTC')
+    client = V23Client(key)
+    progress = st.progress(0, text='Veri denetimi: fikstürler doğrulanıyor')
+    try:
+        current = client.get('fixtures', ids='-'.join(map(str, ids))) or []
+        byid = {int(f['fixture']['id']): f for f in current}
+        if set(byid) != set(ids):
+            raise ValueError('API 15 fikstürün tamamını doğrulamadı. ' + '; '.join(client.errors[:3]))
+        # Exclude every selected bulletin fixture. No history after earliest kickoff.
+        cutoff = min(started, min(v23_stamp(f) for f in current)) - pd.Timedelta(hours=6)
+        histories, coverage, details = {}, {}, {}
+        for f in current:
+            league = f['league']; lk = (league['id'], league['season'])
+            if lk not in coverage:
+                cov = client.get('leagues', id=lk[0], season=lk[1])
+                coverage[lk] = next((s.get('coverage') for l in (cov or []) for s in l.get('seasons', []) if s.get('year') == lk[1]), None)
+            for side in ('home', 'away'):
+                tid = f['teams'][side]['id']
+                if tid in histories: continue
+                hist = client.get('fixtures', team=tid, last=12, status='FT')
+                clean = {}
+                for item in hist or []:
+                    try:
+                        fid = int(item['fixture']['id'])
+                        if fid not in ids and item['fixture']['status']['short'] == 'FT' and v23_stamp(item) < cutoff:
+                            v23_team_side(item, tid); clean[fid] = item
+                    except (KeyError, TypeError, ValueError): continue
+                histories[tid] = (hist is not None, sorted(clean.values(), key=v23_stamp, reverse=True)[:8])
+        dids = sorted({int(f['fixture']['id']) for _, hist in histories.values() for f in hist})
+        for offset in range(0, len(dids), 20):
+            batch = client.get('fixtures', ids='-'.join(map(str, dids[offset:offset+20]))) or []
+            details.update({int(f['fixture']['id']): f for f in batch})
+        summaries = {}
+        for i, (tid, (history_ok, hist)) in enumerate(histories.items()):
+            rows = []; stats_n = events_n = 0
+            for orig in hist:
+                fid = int(orig['fixture']['id']); d = details.get(fid, orig)
+                stats = d.get('statistics') or client.get('fixtures/statistics', fixture=fid)
+                ev = d.get('events') or client.get('fixtures/events', fixture=fid)
+                try:
+                    row = v23_history_row(orig, tid, stats, ev)
+                    rows.append(row)
+                    stats_n += int(any(x.get('team', {}).get('id') == tid and bool(v23_stats(x)) for x in (stats or [])))
+                    events_n += int(row.get('events_verified', False))
+                except (KeyError, TypeError, ValueError): continue
+            summaries[tid] = {'history_request_ok': history_ok, 'history_selected': len(hist), 'statistics_matches': stats_n,
+                'verified_goal_events_matches': events_n, 'summary': v23_summary(rows), 'history': rows}
+            progress.progress(.1+.65*(i+1)/len(histories), text=f'Veri denetimi: takım {i+1}/{len(histories)}')
+        records = []
+        for i, fid in enumerate(ids):
+            f = byid[fid]; ht = f['teams']['home']['id']; at = f['teams']['away']['id']; league = f['league']; lk = (league['id'], league['season'])
+            # Current context is observed now, NOT a reconstructed pre-match snapshot.
+            inj = client.get('injuries', fixture=fid)
+            line = client.get('fixtures/lineups', fixture=fid)
+            stand = client.get('standings', league=lk[0], season=lk[1])
+            ranks = {}
+            for item in stand or []:
+                for group in item.get('league', {}).get('standings', []):
+                    for r in group:
+                        tid = r.get('team', {}).get('id')
+                        if tid in (ht, at): ranks[str(tid)] = {k:r.get(k) for k in ('rank','points','description','group')}
+            records.append({'match_id': fid, 'match': f"{f['teams']['home']['name']} - {f['teams']['away']['name']}",
+                'league_id': lk[0], 'league': league.get('name'), 'season': lk[1], 'kickoff_utc': v23_stamp(f).isoformat(),
+                'fixture_status_reported': f['fixture']['status']['short'], 'home_id': ht, 'away_id': at,
+                'home': summaries[ht], 'away': summaries[at], 'coverage_declared': coverage[lk],
+                'current_context_not_prematch': {'injuries_request_ok': inj is not None, 'injuries_records': None if inj is None else len(inj),
+                    'lineups_request_ok': line is not None, 'formations': None if line is None else [{'team': x.get('team',{}).get('name'), 'formation': x.get('formation')} for x in line],
+                    'standings_request_ok': stand is not None, 'standings': ranks}})
+            progress.progress(.75+.25*(i+1)/15, text=f'Veri denetimi: maç {i+1}/15')
+        return {'version':'23.1-data-audit', 'scope':'DATA_COVERAGE_ONLY_NOT_PREMATCH', 'prediction_eligible':False,
+                'coupon_eligible':False, 'started_utc':started.isoformat(), 'saved_utc':pd.Timestamp.now(tz='UTC').isoformat(),
+                'history_cutoff_utc':cutoff.isoformat(), 'selected_fixture_ids':ids, 'records':records,
+                'request_upper_bound':client.calls, 'reported_remaining':client.remaining, 'request_stopped':client.stopped,
+                'api_errors':client.errors, 'notes':['Geçmiş maçlar ilk seçilen maçtan en az 6 saat önce başlamış FT kayıtlarından seçilir; tamamlanma zamanı ayrıca doğrulanmaz.',
+                    'Son 12 FT listesinden en fazla 8 uygun maç; eski bültende örneklem eksik kalabilir.',
+                    'Kadro ve puan tablosu denetim anındaki API verisidir; maç öncesine ait oldukları varsayılmaz.',
+                    'Önbellek nedeniyle bazı yanıtlar 30 dakikaya kadar eski olabilir. Boş yanıt, verinin kesin yokluğu anlamına gelmez.',
+                    'Olasılık tahmini, piyasa oranı, kolon, performans skoru veya geriye dönük tahmin kaydı üretilmez.']}
+    finally:
+        progress.empty()
+
+
+def v231_audit_panel():
+    st.title('v23.1 — Serbest Veri Denetimi')
+    st.info('Başlamış ve bitmiş maçlar dahil. Yalnız API kapsamı ve geçmiş takım istatistikleri incelenir. Kupon motoru bu modda çalışmaz.')
+    key = st.sidebar.text_input('API-Football anahtarı (PRO)', type='password', key='v231_api_key')
+    source = st.radio('Bülten kaynağı', ['Mevcut seçili 15 maç / oturum yedeği', 'Tarih aralığından maç seç', '15 API fikstür ID gir'], key='v231_source')
+    ids = []
+    try:
+        if source.startswith('Mevcut'):
+            backup = st.file_uploader('İsteğe bağlı eski oturum JSON (15 maç)', type=['json'], key='v231_backup')
+            if backup is not None:
+                obj = json.loads(backup.getvalue().decode('utf-8-sig'))
+                ids = [int(x['id']) for x in obj.get('secilen_15_mac', [])] or [int(x) for x in obj.get('secilen_mac_idleri', [])]
+                if not ids: st.warning('Bu JSON oturum yedeği değil veya fikstür ID içermiyor. Tarih aralığından seçebilirsiniz.')
+            else:
+                ids = [int(x['id']) for x in st.session_state.get('secilen_15_mac', [])]
+                if not ids: st.info('Mevcut seçim yok. Tarih aralığından maç seçin veya oturum yedeği yükleyin.')
+        elif source.startswith('Tarih'):
+            today = datetime.now(ZoneInfo('Europe/Istanbul')).date()
+            dates = st.date_input('Bülten tarih aralığı (başlamış maçlar dahil)', value=(today, today+timedelta(days=3)), key='v231_dates')
+            popular = st.checkbox('Sadece desteklenen/popüler ligler', value=True, key='v231_popular')
+            if st.button('Tüm durumlarda maçları getir', disabled=not key, key='v231_load'):
+                if not isinstance(dates,(list,tuple)) or len(dates)!=2 or not 0<=(dates[1]-dates[0]).days<=6:
+                    raise ValueError('En fazla 7 günlük tarih aralığı seçin.')
+                st.session_state['v231_fixture_options'] = tarih_araligi_maclarini_getir(dates[0],dates[1],key,popular,False)
+                st.session_state.pop('v231_selected_ids',None)
+            options = {int(x['id']): x['label'] for x in st.session_state.get('v231_fixture_options',[])}
+            ids = st.multiselect('Bültendeki 15 maçı seç', options=list(options), format_func=lambda x:options[x], max_selections=15, key='v231_selected_ids')
+        else:
+            raw = st.text_area('15 fikstür ID (boşluk, virgül veya satır ile ayrılmış)', key='v231_id_text')
+            if raw.strip(): ids = [int(x) for x in re.split(r'[,;\s]+',raw.strip())]
+        st.caption(f'Seçilen fikstür: {len(ids)} / 15')
+        valid = len(ids)==15 and len(set(ids))==15 and all(x>0 for x in ids)
+        if st.button('Serbest veri denetimini başlat', type='primary', disabled=not key or not valid, key='v231_run'):
+            st.session_state.pop('v231_audit_report',None)
+            st.session_state['v231_audit_report'] = v231_data_audit(ids,key)
+    except Exception as exc:
+        st.error(f'Veri denetimi durdu: {exc}')
+    report = st.session_state.get('v231_audit_report')
+    if report:
+        if report['selected_fixture_ids'] != ids: st.warning('Aşağıdaki rapor önceki seçime aittir.')
+        st.caption(f"Sorgu üst sınır sayacı: {report['request_upper_bound']} | Son bildirilen kota: {report['reported_remaining']}")
+        if report['request_stopped'] or report['api_errors']: st.warning('Eksik yanıt veya kota koruması var. Rapor kısmi olabilir.')
+        overview=[]
+        for r in report['records']:
+            h,a=r['home'],r['away']; hc,ac=h['summary']['counts'],a['summary']['counts']
+            overview.append({'Maç':r['match'],'Durum':r['fixture_status_reported'],'Geçmiş E/D':f"{h['summary']['n']}/{a['summary']['n']}",
+                'xG E/D':f"{hc.get('xg',0)}/{ac.get('xg',0)}",'xGA E/D':f"{hc.get('xg_against',0)}/{ac.get('xg_against',0)}",
+                'Doğrulanan gol olayları E/D':f"{h['verified_goal_events_matches']}/{a['verified_goal_events_matches']}"})
+        st.dataframe(pd.DataFrame(overview),hide_index=True,use_container_width=True)
+        st.download_button('Veri denetim raporunu indir (JSON)',json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False).encode(),
+            file_name='SPOR_TOTO_V231_VERI_DENETIM.json',mime='application/json',key='v231_download')
+        with st.expander('Ayrıntılı metrikler ve API hata günlüğü'):
+            st.json(report)
+
+
+if v231_audit:
+    v231_audit_panel()
+    st.stop()
 
 if v221_historical:
     st.title("v22.2 — Tarihsel test / dondurulmuş veri")
