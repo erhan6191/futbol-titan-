@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v27.0 — Final Research & Validation",
+    page_title="Spor Toto AI Pro v27.1 — Production Risk Audit",
     page_icon="🏆",
     layout="wide"
 )
@@ -332,7 +332,7 @@ if v221_historical:
 
 if not v221_historical and not v231_audit:
     with st.sidebar:
-        st.markdown("## 🏆 Spor Toto AI v27.0")
+        st.markdown("## 🏆 Spor Toto AI v27.1")
         st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
         st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
@@ -722,6 +722,9 @@ if not v221_historical and not v231_audit:
                         _ser_paketler[str(_gk)] = _p_copy
                 yedek_paket = {
                     "versiyon": "22.2",
+                    "uygulama_versiyonu": "27.1",
+                    "uretim_motoru_versiyonu": "22.2",
+                    "arastirma_protokolu": "27.0-shadow",
                     "kayit_zamani_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                     "hedef_butce_tl": float(hedef_butce_tl),
                     "kolon_fiyati": float(kolon_fiyati),
@@ -758,7 +761,7 @@ if not v221_historical and not v231_audit:
                         indent=2,
                         default=lambda x: int(x) if isinstance(x, np.integer) else (float(x) if isinstance(x, np.floating) else str(x))
                     ).encode("utf-8"),
-                    file_name=f"spor_toto_v22_0_oturum_{datetime.now().strftime('%Y%m%d_%H%M')}.json",
+                    file_name=f"spor_toto_v27_1_oturum_{datetime.now().strftime('%Y%m%d_%H%M')}.json",
                     mime="application/json",
                     use_container_width=True
                 )
@@ -7634,6 +7637,39 @@ if otopilot_modu:
 else:
     st.info("**Kısa yol (Uzman):** 15 maç seç → **Analizi Başlat** → **Bütçeme Göre Otomatik Kur** → **KAPSAMA HESAPLA** → bülten onayı → **2. Dosyaları İndir**.")
 
+# v27.1: salt okunur üretim risk denetimi; üretim ve araştırma durumuna yazmaz.
+def v271_risk_audit(columns, analysis, summary):
+    a = np.asarray(columns, dtype=str)
+    if a.ndim != 2 or a.shape[1] != 15 or not len(a) or not np.isin(a, ['1','X','2']).all():
+        raise ValueError('Geçersiz kolon matrisi.')
+    ids = list(summary.get('mac_ids') or [])
+    lookup = {int(r['id']): r for r in analysis}
+    if len(ids) != 15 or len(set(ids)) != 15 or set(map(int,ids)) != set(lookup):
+        raise ValueError('Maç sırası doğrulanamadı.')
+    rows = []
+    for j, mid in enumerate(ids):
+        r = lookup[int(mid)]
+        counts = {k: int(np.sum(a[:,j] == k)) for k in ('1','X','2')}
+        rows.append({'No':j+1,'Maç':r['mac'], **counts, 'Dışlanan': '/'.join(k for k in counts if not counts[k]), 'Banko':sum(v>0 for v in counts.values())==1})
+    d = summary.get('v22_denetim') or {}
+    return {'uygulama':'27.1','uretim':'22.2','arastirma':'27.0-shadow','kolon':len(a),'benzersiz':len(set(map(tuple,a))), 'X_dislanan':sum(r['X']==0 for r in rows),'satirlar':rows,'hedef':summary.get('garanti_derecesi'),'filtreli_kapsama':d.get('filtreli_kapsama'),'ham_kapsama':d.get('ham_kapsama'),'hedef_kutle_model':d.get('hedef_kutle'),'ham_kutle_model':d.get('ham_kutle'),'banko_riski_model':d.get('banko_riski'),'minimum_kanitli':(summary.get('optimizasyon') or {}).get('optimal',False)}
+
+with st.expander('🔎 v27.1 — Üretim risk denetimi (salt okunur)', expanded=False):
+    st.caption('Uygulama 27.1 | Üretim 22.2 | Araştırma 27.0 | Yedek şeması 22.2')
+    st.warning('Koşullu kapsama gerçek kazanma garantisi değildir. Model kütleleri bağımsız doğrulanmış olasılıklar değildir.')
+    try:
+        _a271 = st.session_state.get('uretilen_kuponlar')
+        if _a271 is not None:
+            _r271 = v271_risk_audit(_a271, st.session_state.get('analiz_verisi') or [], st.session_state.get('son_uretim_ozeti') or {})
+            st.write(f"Kolon: {_r271['kolon']} | Benzersiz: {_r271['benzersiz']} | X tamamen dışlanan maç: {_r271['X_dislanan']}")
+            st.dataframe(pd.DataFrame(_r271['satirlar']), hide_index=True, use_container_width=True)
+            st.json({k:v for k,v in _r271.items() if k!='satirlar'})
+            st.download_button('Risk denetimi JSON',json.dumps(_r271,ensure_ascii=False,indent=2),file_name='SPOR_TOTO_V271_RISK_DENETIM.json',mime='application/json',key='v271_risk_dl')
+        else:
+            st.info('Henüz denetlenecek kolon yok.')
+    except Exception as _e271:
+        st.warning(f'Risk denetimi yapılamadı: {_e271}')
+
 # Günlük işler 3 sekmede. Diğer 5 özgün bölüm silinmedi; yalnız ileri araçlara taşındı.
 tab_uretim, tab_acceptance, tab_takip, tab_v23 = st.tabs([
     "🚀 1. Otopilot Sihirbazı" if otopilot_modu else "⚽ 1. Maçlar ve Kolonlar",
@@ -8791,21 +8827,21 @@ with tab_uretim:
                                     st.download_button(
                                         "📥 Spor Toto 1-0-2 TXT İndir",
                                         v171_toto_0_txt(_raw20),
-                                        file_name=f"SPOR_TOTO_V220_{_ozet_o['garanti_derecesi']}G_102_{_inf20['columns']}K_{_val20['txt_sha256'][:10]}.txt",
+                                        file_name=f"SPOR_TOTO_V271_{_ozet_o['garanti_derecesi']}G_102_{_inf20['columns']}K_{_val20['txt_sha256'][:10]}.txt",
                                         mime="text/plain", type="primary", use_container_width=True, key="v20_dl_102"
                                     )
                                 with _dl2:
                                     st.download_button(
                                         "📥 Analiz 1-X-2 TXT İndir",
                                         _raw20,
-                                        file_name=f"SPOR_TOTO_V220_{_ozet_o['garanti_derecesi']}G_1X2_{_inf20['columns']}K_{_val20['txt_sha256'][:10]}.txt",
+                                        file_name=f"SPOR_TOTO_V271_{_ozet_o['garanti_derecesi']}G_1X2_{_inf20['columns']}K_{_val20['txt_sha256'][:10]}.txt",
                                         mime="text/plain", use_container_width=True, key="v20_dl_1x2"
                                     )
                                 with _dl3:
                                     st.download_button(
                                         "📦 Tam Denetimli Paket (ZIP)",
                                         _zip20,
-                                        file_name=f"SPOR_TOTO_V220_{_ozet_o['garanti_derecesi']}G_PAKET_{_val20['txt_sha256'][:10]}.zip",
+                                        file_name=f"SPOR_TOTO_V271_{_ozet_o['garanti_derecesi']}G_PAKET_{_val20['txt_sha256'][:10]}.zip",
                                         mime="application/zip", use_container_width=True, key="v20_dl_zip"
                                     )
                                 st.caption(f"TXT SHA-256: `{_val20['txt_sha256']}` • Canlı bahis/ödeme otomasyonu kapalıdır.")
