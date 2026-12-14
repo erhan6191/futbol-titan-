@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v27.3.1 — Daily Research",
+    page_title="Spor Toto AI Pro v27.4 — Daily Research",
     page_icon="🏆",
     layout="wide"
 )
@@ -332,7 +332,7 @@ if v221_historical:
 
 if not v221_historical and not v231_audit:
     with st.sidebar:
-        st.markdown("## 🏆 Spor Toto AI v27.3.1")
+        st.markdown("## 🏆 Spor Toto AI v27.4")
         st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
         st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
@@ -7593,7 +7593,7 @@ def v273_daily_panel(key):
     excluded={r['match_id'] for r in rows}
     st.caption(f'Arşiv: {len(excluded)} benzersiz maç. Önceki tüm arşivleri her yeni oturumda yükleyin.')
     st.caption('Öncelik: Süper Lig, Avrupa büyük beş ligi, Avrupa kupaları, tamamlayıcı ligler. Seçim tahminlerden önce yapılır. En az 60 dakika başlangıç tamponu; kayıt bitişinde 30 dakika kilidi.')
-    if st.button('Günün 15 uygun maçını otomatik seç',disabled=not key,key='v273_scan'):
+    if st.button('Günün uygun maçlarını otomatik seç (hedef 15)',disabled=not key,key='v273_scan'):
         st.session_state.pop('v273_selection',None)
         try:
             found,_=gunluk_bulten_cek_cacheli(str(day),key,False,True)
@@ -7604,22 +7604,28 @@ def v273_daily_panel(key):
         chosen=v273_select(saved[1],day,excluded,datetime.now(ZoneInfo('Europe/Istanbul')))
         st.write(f'{len(chosen)}/15 uygun maç')
         st.dataframe(pd.DataFrame(chosen,columns=['lig','tarih','saat','ev','dep']),hide_index=True)
-        if len(chosen)!=15:st.warning('15 uygun maç yok veya süre doldu. Eksik grup oluşturulmaz; yeni tarama yapın.')
-        if st.button('15 maçın araştırma kaydını oluştur',disabled=not key or len(chosen)!=15,key='v273_capture'):
+        if not chosen:st.warning('Uygun maç yok. Başka tarih seçin veya daha sonra yeniden tarayın.')
+        elif len(chosen)<15:st.info(f'{len(chosen)} maçlık ek araştırma paketi oluşturulabilir; standart 15 maç isabet tablosundan ayrı tutulur.')
+        if st.button(f'{len(chosen)} maçın araştırma kaydını oluştur',disabled=not key or not chosen,key='v273_capture'):
+            st.session_state.pop('v274_success',None);st.session_state.pop('v274_error',None)
             try:
                 snap=v27_collect([int(m['id']) for m in chosen],key,chosen)
-                obj=snap['payload'];obj['daily_test_id']='DAILY-'+str(day)+'-'+v27_digest(obj['selected_fixture_ids'])[:12];obj['research_mode']='DAILY15_PRIORITY_V273';snap['payload_sha256']=v27_digest(obj)
-                v27_verify(snap);v27_archive_rows(allsnaps+[snap]);snaps.append(snap);st.rerun()
-            except Exception as exc:st.error('Kayıt oluşturulamadı: '+str(exc))
+                obj=snap['payload'];obj['daily_test_id']='DAILY-'+str(day)+'-'+v27_digest(obj['selected_fixture_ids'])[:12];obj['research_mode']='ADAPTIVE_DAILY_V274';snap['payload_sha256']=v27_digest(obj)
+                v27_verify(snap);v27_archive_rows(allsnaps+[snap]);snaps.append(snap);st.session_state['v274_success']=f'{len(chosen)} maç kaydedildi.';st.session_state.pop('v274_error',None);st.rerun()
+            except Exception as exc:st.session_state['v274_error']=f'{type(exc).__name__}: {exc}'
+    if st.session_state.get('v274_error'):st.error('Kayıt oluşturulamadı: '+st.session_state['v274_error'])
+    if st.session_state.get('v274_success'):st.success(st.session_state['v274_success'])
     if allsnaps:
         buf=io.BytesIO()
         with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:
-            for snap in allsnaps:z.writestr('SPOR_TOTO_V27_MAC_ONCESI_'+snap['payload_sha256'][:20]+'.json',json.dumps(snap,ensure_ascii=False,indent=2,allow_nan=False))
-        st.download_button('Birikimli araştırma arşivini ZIP indir',buf.getvalue(),file_name='SPOR_TOTO_V273_BIRIKIMLI.zip',key='v273_zip')
+            for i,snap in enumerate(sorted(allsnaps,key=lambda x:(x['payload']['snapshot_utc'],x['payload_sha256'])),1):
+                obj=snap['payload'];date=v27_time(obj['snapshot_utc']).tz_convert('Europe/Istanbul').strftime('%Y-%m-%d');n=len(obj['records'])
+                z.writestr(f'TEST_{i:03d}_{date}_{n}_MAC_{snap["payload_sha256"][:12]}.json',json.dumps(snap,ensure_ascii=False,indent=2,allow_nan=False))
+        st.download_button('Birikimli araştırma arşivini ZIP indir',buf.getvalue(),file_name=f'SPOR_TOTO_V274_BIRIKIMLI_{len(rows)}_MAC.zip',key='v273_zip')
         signature=v27_digest(sorted(x['payload_sha256'] for x in allsnaps))
         if st.button('Birikimli API sonuçlarını getir ve değerlendir',disabled=not key,key='v273_eval'):
             try:
-                labels,src=v27_fetch_results(rows,key);result=v27_evaluate(rows,labels,src);result['daily15_groups']=v273_group_metrics(rows,labels,pd.Timestamp.now(tz='UTC'));st.session_state['v273_report']=(signature,result)
+                labels,src=v27_fetch_results(rows,key);result=v27_evaluate(rows,labels,src);result['daily15_groups']=v273_group_metrics(rows,labels,pd.Timestamp.now(tz='UTC'));result['archive_packages']=[{'test_id':x['payload'].get('daily_test_id',x['payload_sha256'][:12]),'n':len(x['payload']['records']),'standard15':len(x['payload']['records'])==15} for x in allsnaps];st.session_state['v273_report']=(signature,result)
             except Exception as exc:st.error(str(exc))
         report=st.session_state.get('v273_report')
         if report and report[0]==signature:
@@ -7629,13 +7635,41 @@ def v273_daily_panel(key):
             if ref.get('metrics'):st.dataframe(pd.DataFrame([{'Model':k,**v} for k,v in ref['metrics'].items()]),hide_index=True)
             st.caption('15 maçlık grup isabeti: her modelin en yüksek olasılıklı tek tercihi; kupon performansı değildir.')
             st.dataframe(pd.DataFrame([{'Test':g['test_id'],'Durum':g['status'],**g['hits']} for g in r['daily15_groups']]),hide_index=True)
-            st.download_button('Birikimli performans JSON indir',json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False).encode(),file_name='SPOR_TOTO_V273_PERFORMANS.json',key='v273_report_download')
+            st.download_button('Birikimli performans JSON indir',json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False).encode(),file_name='SPOR_TOTO_V274_PERFORMANS.json',key='v273_report_download')
+
+def v274_technical_panel(key):
+    st.info('Teknik deneme: canlı API, model analizi ve JSON/ZIP doğrulaması. Üretilen deneme kaydı performans arşivine eklenmez. API kotası kullanılır.')
+    day=st.date_input('Teknik test tarihi',value=datetime.now(ZoneInfo('Europe/Istanbul')).date(),key='v274_tech_day')
+    if st.button('Teknik testi çalıştır (1 uygun maç)',disabled=not key,key='v274_tech_run'):
+        report={'scope':'TECHNICAL_ONLY_NOT_PERFORMANCE','steps':[]}
+        try:
+            found,_=gunluk_bulten_cek_cacheli(str(day),key,False,True)
+            report['steps'].append({'step':'API fixture scan','status':'ok','n':len(found)})
+            chosen=v273_select(found,day,set(),datetime.now(ZoneInfo('Europe/Istanbul')))[:1]
+            if not chosen:raise ValueError('Uygun maç bulunamadı; API taraması tamamlandı, model testi yapılamadı.')
+            report['steps'].append({'step':'selection','status':'ok'})
+            snap=v27_collect([int(chosen[0]['id'])],key,chosen);v27_verify(snap)
+            report['steps'].append({'step':'model and snapshot verification','status':'ok'})
+            buf=io.BytesIO()
+            with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:z.writestr('technical.json',json.dumps(snap,allow_nan=False))
+            with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as z:v27_verify(json.loads(z.read('technical.json')))
+            report['steps'].append({'step':'JSON/ZIP roundtrip','status':'ok'});report['status']='ok'
+        except Exception as exc:report['status']='failed';report['error']=f'{type(exc).__name__}: {exc}'
+        st.session_state['v274_tech_report']=report
+    report=st.session_state.get('v274_tech_report')
+    if report:
+        if report['status']=='ok':st.success('Teknik test başarılı. Performans arşivi değiştirilmedi.')
+        else:st.error(report['error'])
+        st.json(report)
+        st.download_button('Teknik test raporunu indir',json.dumps(report,ensure_ascii=False,indent=2).encode(),file_name='V274_TEKNIK_TEST.json')
 
 def v27_standalone():
-    st.title('Spor Toto AI PRO v27.3.1 — Günlük bağımsız araştırma')
+    st.title('Spor Toto AI PRO v27.4 — Günlük bağımsız araştırma')
     key=st.sidebar.text_input('API-Football PRO anahtarı',type='password',key='v27_standalone_key')
-    source=st.radio('Araştırma kaynağı',['Günlük otomatik 15 maç','Otomatik lig ve tarih taraması','Mevcut seçim / JSON yedeği','Fikstür ID gir'],key='v272_source')
-    if source=='Günlük otomatik 15 maç':
+    source=st.radio('Araştırma kaynağı',['Adaptif günlük araştırma (1–15 maç)','Otomatik lig ve tarih taraması','Mevcut seçim / JSON yedeği','Fikstür ID gir','Teknik sistem testi'],key='v272_source')
+    if source=='Teknik sistem testi':
+        v274_technical_panel(key);return
+    if source=='Adaptif günlük araştırma (1–15 maç)':
         v273_daily_panel(key);return
     if source!='Otomatik lig ve tarih taraması':
         ids=[]
