@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v27.3 — Daily Research",
+    page_title="Spor Toto AI Pro v27.3.1 — Daily Research",
     page_icon="🏆",
     layout="wide"
 )
@@ -332,7 +332,7 @@ if v221_historical:
 
 if not v221_historical and not v231_audit:
     with st.sidebar:
-        st.markdown("## 🏆 Spor Toto AI v27.3")
+        st.markdown("## 🏆 Spor Toto AI v27.3.1")
         st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
         st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
@@ -7632,7 +7632,7 @@ def v273_daily_panel(key):
             st.download_button('Birikimli performans JSON indir',json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False).encode(),file_name='SPOR_TOTO_V273_PERFORMANS.json',key='v273_report_download')
 
 def v27_standalone():
-    st.title('Spor Toto AI PRO v27.3 — Günlük bağımsız araştırma')
+    st.title('Spor Toto AI PRO v27.3.1 — Günlük bağımsız araştırma')
     key=st.sidebar.text_input('API-Football PRO anahtarı',type='password',key='v27_standalone_key')
     source=st.radio('Araştırma kaynağı',['Günlük otomatik 15 maç','Otomatik lig ve tarih taraması','Mevcut seçim / JSON yedeği','Fikstür ID gir'],key='v272_source')
     if source=='Günlük otomatik 15 maç':
@@ -7675,13 +7675,17 @@ def v27_standalone():
         st.dataframe(pd.DataFrame(eligible,columns=['lig','tarih','saat','ev','dep']),hide_index=True)
         st.caption('Paketler lig bazında en fazla 20 maçtır. Model algoritmaları sabit, eğitim verisi ve katsayıları paket bazında değişebilir. API ve zaman sınırı nedeniyle bazı paketler tamamlanamayabilir.')
         if st.button('Tüm uygun paketleri analiz et',disabled=not key or not valid or not batches):
+            st.session_state.pop('v272_batch_error', None)
             for batch in batches:
                 try:
                     snap=v27_collect(batch,key);v27_verify(snap);snaps.append(snap)
                     if snap['payload'].get('request_stopped'):break
                 except Exception as exc:
-                    st.error(f'Paket {batch}: {exc}. Kalan paketler durduruldu; tamamlanan kayıtlar korunur.');break
+                    st.session_state['v272_batch_error'] = f'Paket {batch}: {type(exc).__name__}: {exc}. Kalan paketler durduruldu; tamamlanan kayıtlar korunur.'
+                    break
             st.rerun()
+    if st.session_state.get('v272_batch_error'):
+        st.error(st.session_state['v272_batch_error'])
     if snaps:
         st.success(f'Bu oturumda {sum(len(x["payload"]["records"]) for x in snaps)} maç kaydedildi. Dosyaları dışarıda saklayın.')
         buf=io.BytesIO()
