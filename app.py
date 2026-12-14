@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v27.4 — Daily Research",
+    page_title="Spor Toto AI Pro v27.4.1 — Daily Research",
     page_icon="🏆",
     layout="wide"
 )
@@ -332,7 +332,7 @@ if v221_historical:
 
 if not v221_historical and not v231_audit:
     with st.sidebar:
-        st.markdown("## 🏆 Spor Toto AI v27.4")
+        st.markdown("## 🏆 Spor Toto AI v27.4.1")
         st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
         st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
@@ -7637,34 +7637,94 @@ def v273_daily_panel(key):
             st.dataframe(pd.DataFrame([{'Test':g['test_id'],'Durum':g['status'],**g['hits']} for g in r['daily15_groups']]),hide_index=True)
             st.download_button('Birikimli performans JSON indir',json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False).encode(),file_name='SPOR_TOTO_V274_PERFORMANS.json',key='v273_report_download')
 
+def v274_replay_test(snapshots):
+    # Read-only replay. Never creates or modifies a prematch prediction archive.
+    rows=v27_archive_rows(snapshots)
+    if not rows:raise ValueError('Arşiv boş.')
+    buf=io.BytesIO()
+    with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:
+        for i,snap in enumerate(snapshots):
+            z.writestr(f'replay_{i}.json',json.dumps(snap,ensure_ascii=False,allow_nan=False))
+    with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as z:
+        reread=[json.loads(z.read(n)) for n in z.namelist()]
+    other=v27_archive_rows(reread)
+    if v27_digest(rows)!=v27_digest(other):raise ValueError('JSON/ZIP yeniden okuma uyuşmazlığı.')
+    return {'scope':'TECHNICAL_ONLY_NOT_PERFORMANCE','mode':'ARCHIVE_REPLAY','status':'ok','steps':[
+        {'step':'SHA256 and archive validation','status':'ok','n':len(rows)},
+        {'step':'stored model parameter replay','status':'ok','note':'Score/xG raw and calibrated predictions recomputed; other models checked for probability validity only.'},
+        {'step':'JSON/ZIP roundtrip','status':'ok'}],
+        'models_with_probability':{k:sum(r['predictions'][k] is not None for r in rows) for k in V27_NAMES},
+        'live_api_tested':False,'fresh_training_tested':False,'new_predictions_archived':0}
+
+
+def v274_scan_diagnostics(found,day,now):
+    counts={'outside_priority_leagues':0,'not_NS':0,'other_date':0,'within_60_min_or_past':0,'eligible':0}
+    for m in found:
+        if m['lig_id'] not in V273_PRIORITY:reason='outside_priority_leagues'
+        elif m['durum']!='NS':reason='not_NS'
+        elif m['tarih']!=str(day):reason='other_date'
+        elif datetime.fromisoformat(m['tarih']+'T'+m['saat']).replace(tzinfo=ZoneInfo('Europe/Istanbul'))<=now+timedelta(minutes=60):reason='within_60_min_or_past'
+        else:reason='eligible'
+        counts[reason]+=1
+    return counts
+
+
 def v274_technical_panel(key):
-    st.info('Teknik deneme: canlı API, model analizi ve JSON/ZIP doğrulaması. Üretilen deneme kaydı performans arşivine eklenmez. API kotası kullanılır.')
+    st.info('Teknik denemeler performans arşivine eklenmez. Arşiv testi API gerektirmez; canlı test API kotası kullanır.')
+    mode=st.radio('Teknik test türü',['Mevcut arşivle çevrimdışı doğrulama','Canlı API ve yeni model analizi'],key='v2741_tech_mode')
+    if mode.startswith('Mevcut'):
+        uploads=st.file_uploader('Orijinal araştırma arşivleri (JSON / ZIP)',type=['json','zip'],accept_multiple_files=True,key='v2741_replay_files')
+        if st.button('Arşiv teknik testini çalıştır',disabled=not uploads,key='v2741_replay_run'):
+            try:
+                snaps=[]
+                for u in uploads:
+                    if u.name.lower().endswith('.zip'):
+                        with zipfile.ZipFile(io.BytesIO(u.getvalue())) as z:
+                            entries=[x for x in z.infolist() if x.filename.lower().endswith('.json')]
+                            if sum(x.file_size for x in entries)>100_000_000:raise ValueError('ZIP açılmış boyutu 100 MB sınırını aşıyor.')
+                            snaps.extend(json.loads(z.read(x)) for x in entries)
+                    else:snaps.append(json.loads(u.getvalue()))
+                report=v274_replay_test(snaps)
+            except Exception as exc:report={'scope':'TECHNICAL_ONLY_NOT_PERFORMANCE','mode':'ARCHIVE_REPLAY','status':'failed','error':f'{type(exc).__name__}: {exc}'}
+            st.session_state['v2741_replay_report']=report
+        report=st.session_state.get('v2741_replay_report')
+        if report:
+            if report['status']=='ok':st.success('Arşiv doğrulaması başarılı. Canlı API/yeni eğitim bu testte sınanmadı.')
+            else:st.error(report['error'])
+            st.json(report)
+            st.download_button('Arşiv teknik test raporunu indir',json.dumps(report,ensure_ascii=False,indent=2).encode(),file_name='V2741_ARSIV_TEKNIK_TEST.json',key='v2741_replay_download')
+        return
     day=st.date_input('Teknik test tarihi',value=datetime.now(ZoneInfo('Europe/Istanbul')).date(),key='v274_tech_day')
     if st.button('Teknik testi çalıştır (1 uygun maç)',disabled=not key,key='v274_tech_run'):
-        report={'scope':'TECHNICAL_ONLY_NOT_PERFORMANCE','steps':[]}
+        report={'scope':'TECHNICAL_ONLY_NOT_PERFORMANCE','mode':'LIVE_API','steps':[],'date':str(day)}
         try:
             found,_=gunluk_bulten_cek_cacheli(str(day),key,False,True)
+            now=datetime.now(ZoneInfo('Europe/Istanbul'))
             report['steps'].append({'step':'API fixture scan','status':'ok','n':len(found)})
-            chosen=v273_select(found,day,set(),datetime.now(ZoneInfo('Europe/Istanbul')))[:1]
-            if not chosen:raise ValueError('Uygun maç bulunamadı; API taraması tamamlandı, model testi yapılamadı.')
-            report['steps'].append({'step':'selection','status':'ok'})
-            snap=v27_collect([int(chosen[0]['id'])],key,chosen);v27_verify(snap)
-            report['steps'].append({'step':'model and snapshot verification','status':'ok'})
-            buf=io.BytesIO()
-            with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:z.writestr('technical.json',json.dumps(snap,allow_nan=False))
-            with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as z:v27_verify(json.loads(z.read('technical.json')))
-            report['steps'].append({'step':'JSON/ZIP roundtrip','status':'ok'});report['status']='ok'
+            report['selection_diagnostics']=v274_scan_diagnostics(found,day,now)
+            chosen=v273_select(found,day,set(),now)[:1]
+            if not chosen:
+                report['status']='partial';report['error']='API taraması başarılı; uygun maç yok. Canlı model testi atlandı. Arşiv teknik testi kullanılabilir.'
+            else:
+                report['steps'].append({'step':'selection','status':'ok','fixture_id':int(chosen[0]['id'])})
+                snap=v27_collect([int(chosen[0]['id'])],key,chosen);v27_verify(snap)
+                report['steps'].append({'step':'model and snapshot verification','status':'ok'})
+                buf=io.BytesIO()
+                with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:z.writestr('technical.json',json.dumps(snap,allow_nan=False))
+                with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as z:v27_verify(json.loads(z.read('technical.json')))
+                report['steps'].append({'step':'JSON/ZIP roundtrip','status':'ok'});report['status']='ok'
         except Exception as exc:report['status']='failed';report['error']=f'{type(exc).__name__}: {exc}'
-        st.session_state['v274_tech_report']=report
-    report=st.session_state.get('v274_tech_report')
+        st.session_state['v2741_live_report']=report
+    report=st.session_state.get('v2741_live_report')
     if report:
-        if report['status']=='ok':st.success('Teknik test başarılı. Performans arşivi değiştirilmedi.')
+        if report['status']=='ok':st.success('Canlı teknik test başarılı. Performans arşivi değiştirilmedi.')
+        elif report['status']=='partial':st.warning(report['error'])
         else:st.error(report['error'])
         st.json(report)
-        st.download_button('Teknik test raporunu indir',json.dumps(report,ensure_ascii=False,indent=2).encode(),file_name='V274_TEKNIK_TEST.json')
+        st.download_button('Canlı teknik test raporunu indir',json.dumps(report,ensure_ascii=False,indent=2).encode(),file_name='V2741_CANLI_TEKNIK_TEST.json',key='v2741_live_download')
 
 def v27_standalone():
-    st.title('Spor Toto AI PRO v27.4 — Günlük bağımsız araştırma')
+    st.title('Spor Toto AI PRO v27.4.1 — Günlük bağımsız araştırma')
     key=st.sidebar.text_input('API-Football PRO anahtarı',type='password',key='v27_standalone_key')
     source=st.radio('Araştırma kaynağı',['Adaptif günlük araştırma (1–15 maç)','Otomatik lig ve tarih taraması','Mevcut seçim / JSON yedeği','Fikstür ID gir','Teknik sistem testi'],key='v272_source')
     if source=='Teknik sistem testi':
