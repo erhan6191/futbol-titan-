@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v27.5 — Dynamic League Expansion",
+    page_title="Spor Toto AI Pro v27.5.1 — Result Reconciliation",
     page_icon="🏆",
     layout="wide"
 )
@@ -332,7 +332,7 @@ if v221_historical:
 
 if not v221_historical and not v231_audit:
     with st.sidebar:
-        st.markdown("## 🏆 Spor Toto AI v27.5")
+        st.markdown("## 🏆 Spor Toto AI v27.5.1")
         st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
         st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
@@ -7420,23 +7420,98 @@ def v27_outcomes_csv(df):
     return labels
 
 
+# v27.5.1: result reconciliation only; no changes to archived predictions.
+def v2751_score_pair(value):
+    if not isinstance(value,dict):return None
+    pair=[]
+    for side in ('home','away'):
+        raw=value.get(side)
+        if isinstance(raw,bool) or raw is None:return None
+        try:g=float(raw)
+        except (TypeError,ValueError):return None
+        if not math.isfinite(g) or g<0 or not g.is_integer():return None
+        pair.append(int(g))
+    return pair
+
+
+def v2751_inspect_result(r,f):
+    status=str((f.get('fixture',{}).get('status') or {}).get('short') or 'UNKNOWN')
+    d={'api_status':status,'reason':'unknown','score_90':None,'score_source':None,'identity_differences':{}}
+    try:
+        fid,k,h,a,lid,ss=v27_identity(f)
+        expected=(int(r['match_id']),v27_time(r['kickoff_utc']).isoformat(),int(r['home_id']),int(r['away_id']),int(r['league_id']),int(r['season']))
+        actual=(fid,v27_time(k).isoformat(),h,a,lid,ss)
+        d['identity_differences']={name:{'archive':old,'api':new} for name,old,new in zip(('match_id','kickoff_utc','home_id','away_id','league_id','season'),expected,actual) if old!=new}
+    except (KeyError,TypeError,ValueError,AttributeError,OverflowError):
+        d['reason']='invalid_identity';return d,None
+    if d['identity_differences']:
+        d['reason']='identity_mismatch';return d,None
+    if status not in ('FT','AET','PEN'):
+        d['reason']={'PST':'postponed','CANC':'cancelled','ABD':'abandoned','AWD':'technical_result','WO':'walkover','SUSP':'suspended','INT':'interrupted','TBD':'date_unconfirmed'}.get(status,'not_finished');return d,None
+    score=f.get('score') or {};full=v2751_score_pair(score.get('fulltime') if isinstance(score,dict) else None);goals=v2751_score_pair(f.get('goals'))
+    if status=='FT' and full is not None and goals is not None and full!=goals:
+        d['reason']='conflicting_regular_score';return d,None
+    if full is not None:pair=full;d['score_source']='score.fulltime'
+    elif status=='FT' and goals is not None:pair=goals;d['score_source']='goals_FT_only'
+    else:d['reason']='missing_90_minute_score';return d,None
+    d['score_90']=pair;d['reason']='settled'
+    return d,0 if pair[0]>pair[1] else 2 if pair[0]<pair[1] else 1
+
+
 def v27_fetch_results(rows,key):
-    client=V27Client(key,limit=200);now=pd.Timestamp.now(tz='UTC');eligible={r['match_id']:r for r in rows if v27_time(r['kickoff_utc'])+pd.Timedelta(hours=3)<=now};ids=list(eligible);labels={};unmatched=[]
-    for i in range(0,len(ids),20):
-        part=ids[i:i+20]
-        try:data,_=client.fresh('fixtures',ids='-'.join(map(str,part)))
-        except ValueError:break
+    client=V27Client(key,limit=200);now=pd.Timestamp.now(tz='UTC');labels={};diagnostics={};eligible={}
+    for r in rows:
+        fid=int(r['match_id']);ready=v27_time(r['kickoff_utc'])+pd.Timedelta(hours=3)<=now
+        diagnostics[fid]={'match_id':fid,'match':r['match'],'league':r['league'],'kickoff_utc':r['kickoff_utc'],'api_status':None,'reason':'not_requested' if ready else 'before_three_hour_window','score_90':None,'score_source':None,'identity_differences':{},'attempts':[]}
+        if ready:eligible[fid]=r
+    def query(part,individual=False):
+        try:data,stamp=client.fresh('fixtures',**({'id':part[0]} if individual else {'ids':'-'.join(map(str,part))}))
+        except ValueError as exc:
+            for fid in part:
+                d=diagnostics[fid];d['attempts'].append({'mode':'single' if individual else 'batch','reason':'api_request_failed','error':str(exc)})
+                if d['reason'] in ('not_requested','not_returned','api_request_failed'):d['reason']='api_request_failed'
+            return
+        grouped={fid:[] for fid in part}
         for f in data:
-            fid,k,h,a,lid,ss=v27_identity(f);r=eligible.get(fid)
-            if not r or fid not in part:continue
-            if (k,h,a,lid,ss)!=(r['kickoff_utc'],r['home_id'],r['away_id'],r['league_id'],r['season']):unmatched.append(fid);continue
-            if f['fixture']['status']['short']=='FT':
-                gg=[v23_num(f['goals'].get(s)) for s in ('home','away')]
-                if all(g is not None and g%1==0 for g in gg):
-                    y=v26_label(f)
-                    if fid in labels and labels[fid]!=y:raise ValueError('API sonuçları çelişkili.')
-                    labels[fid]=y
-    return labels,{'source':'API_FOOTBALL_AT_EVALUATION','evaluated_utc':pd.Timestamp.now(tz='UTC').isoformat(),'unmatched_ids':unmatched,'api_errors':client.errors,'request_upper_bound':client.calls}
+            try:fid=int(f['fixture']['id'])
+            except (KeyError,TypeError,ValueError,AttributeError):continue
+            if fid in grouped:grouped[fid].append(f)
+        for fid,items in grouped.items():
+            d=diagnostics[fid];mode='single' if individual else 'batch'
+            if not items:
+                d['attempts'].append({'mode':mode,'observed_utc':stamp,'reason':'not_returned'})
+                if d['reason'] in ('not_requested','not_returned','api_request_failed'):d['reason']='not_returned'
+                continue
+            results=[v2751_inspect_result(eligible[fid],f) for f in items];first,y=results[0]
+            if any(x!=first or yy!=y for x,yy in results[1:]):first={'api_status':None,'reason':'conflicting_api_rows','score_90':None,'score_source':None,'identity_differences':{}};y=None
+            d.update(first);d['attempts'].append({'mode':mode,'observed_utc':stamp,**first})
+            if y is not None:labels[fid]=y
+    ids=list(eligible)
+    for i in range(0,len(ids),20):
+        if client.stopped or client.calls>=client.limit:break
+        query(ids[i:i+20])
+    # Retry unresolved data/identity issues individually; never force a label or retry every pending fixture.
+    retry_reasons={'not_returned','api_request_failed','identity_mismatch','invalid_identity','missing_90_minute_score','conflicting_regular_score','conflicting_api_rows'}
+    retry_ids=[fid for fid in ids if diagnostics[fid]['reason'] in retry_reasons]
+    for fid in retry_ids[:20]:
+        if client.stopped or client.calls>=client.limit:break
+        query([fid],True)
+    unmatched=[fid for fid,d in diagnostics.items() if d['reason'] in ('identity_mismatch','invalid_identity')]
+    reason_counts={}
+    for d in diagnostics.values():reason_counts[d['reason']]=reason_counts.get(d['reason'],0)+1
+    return labels,{'source':'API_FOOTBALL_AT_EVALUATION','settlement_version':'27.5.1','settlement_rule':'REGULATION_90_MINUTES_PLUS_STOPPAGE','evaluated_utc':pd.Timestamp.now(tz='UTC').isoformat(),'unmatched_ids':unmatched,'api_errors':client.errors,'request_upper_bound':client.calls,'request_stopped':client.stopped,'single_retry_limit':20,'reason_counts':reason_counts,'fixture_diagnostics':list(diagnostics.values()),'missing_results':[d for fid,d in diagnostics.items() if fid not in labels]}
+
+
+def v2751_show_missing(result):
+    src=result.get('result_source',{});missing=src.get('missing_results')
+    if missing is None:return
+    st.write(f"Sonuçlanan: {result['settled_n']} / {result['total_archived']} | Eksik/bekleyen: {len(missing)}")
+    if not missing:st.success('Bütün arşiv maçlarının normal süre sonucu doğrulandı.');return
+    reasons={'identity_mismatch':'Kimlik/tarih uyuşmazlığı','invalid_identity':'Eksik/geçersiz kimlik','not_returned':'API maç döndürmedi','api_request_failed':'API sorgusu başarısız','not_requested':'Sorgu sınırı / sorgulanmadı','before_three_hour_window':'3 saatlik güvenlik süresi dolmadı','not_finished':'Maç henüz tamamlanmadı','postponed':'Ertelendi','cancelled':'İptal','abandoned':'Yarıda kaldı','technical_result':'Hükmen sonuç','walkover':'Oynanmadı','suspended':'Askıya alındı','interrupted':'Kesintiye uğradı','date_unconfirmed':'Tarih belirsiz','missing_90_minute_score':'90 dakika skoru eksik','conflicting_regular_score':'Normal süre skorları çelişkili','conflicting_api_rows':'API kayıtları çelişkili'}
+    st.warning('Eksik sonuçlar tahmin arşivinden silinmedi. Birikimli API sonuçlarını tekrar getirerek yeniden sorgulayabilirsiniz.')
+    st.dataframe(pd.DataFrame([{'Maç ID':d['match_id'],'Maç':d['match'],'Lig':d['league'],'API durumu':d['api_status'],'Neden':reasons.get(d['reason'],d['reason']),'Uyuşmayan alanlar':', '.join(d['identity_differences']),'Sorgu denemesi':len(d['attempts'])} for d in missing]),hide_index=True)
+    with st.expander('Eksik maçların ayrıntılı API teşhisi'):
+        st.json(missing)
 
 
 def v27_evaluate(rows,labels,source,now=None):
@@ -7509,7 +7584,7 @@ def v27_archive_panel(api_key=None):
             except Exception as exc:st.error(str(exc))
         saved=st.session_state.get('v27_eval')
         if saved and saved[:2]==(signature,csv_signature):
-            result=saved[2];st.write(f"Ortak sonuçlanmış maç: {result['common_n']} / {result['total_archived']} (asgari hedef: 200)")
+            result=saved[2];st.write(f"Ortak sonuçlanmış maç: {result['common_n']} / {result['total_archived']} (asgari hedef: 200)");v2751_show_missing(result)
             if result['metrics']:
                 st.dataframe(pd.DataFrame([{'Model':k,**v} for k,v in result['metrics'].items()]).sort_values('log_loss'),hide_index=True,use_container_width=True)
                 st.dataframe(pd.DataFrame([{'Model':k,'MS X ortalama %':100*v['X']['mean_p'],'MS X gerçekleşen %':100*v['X']['observed'],'MS X Brier':v['X']['brier'],'MS X ECE':v['X']['ece_10'],'MS X tercih':v['X']['argmax_n'],'MS X doğru':v['X']['correct_argmax_n']} for k,v in result['class_metrics'].items()]),hide_index=True,use_container_width=True)
@@ -7745,12 +7820,13 @@ def v273_daily_panel(key):
         st.download_button('Birikimli araştırma arşivini ZIP indir',buf.getvalue(),file_name=f'SPOR_TOTO_V275_BIRIKIMLI_{len(rows)}_MAC.zip',key='v273_zip')
         signature=v27_digest(sorted(x['payload_sha256'] for x in allsnaps))
         if st.button('Birikimli API sonuçlarını getir ve değerlendir',disabled=not key,key='v273_eval'):
+            st.session_state.pop('v273_report',None)
             try:
-                labels,src=v27_fetch_results(rows,key);result=v27_evaluate(rows,labels,src);result['daily15_groups']=v273_group_metrics(rows,labels,pd.Timestamp.now(tz='UTC'));result['research_strata']=v275_strata(result);result['archive_packages']=[{'test_id':x['payload'].get('daily_test_id',x['payload_sha256'][:12]),'n':len(x['payload']['records']),'standard15':len(x['payload']['records'])==15} for x in allsnaps];st.session_state['v273_report']=(signature,result)
+                labels,src=v27_fetch_results(rows,key);result=v27_evaluate(rows,labels,src);result['daily15_groups']=v273_group_metrics(rows,labels,pd.Timestamp.now(tz='UTC'));result['research_strata']=v275_strata(result);result['archive_packages']=[{'test_id':x['payload'].get('daily_test_id',x['payload_sha256'][:12]),'n':len(x['payload']['records']),'standard15':len(x['payload']['records'])==15,'settled_n':sum(r['match_id'] in labels for r in x['payload']['records']),'pending_n':sum(r['match_id'] not in labels for r in x['payload']['records'])} for x in allsnaps];st.session_state['v273_report']=(signature,result)
             except Exception as exc:st.error(str(exc))
         report=st.session_state.get('v273_report')
         if report and report[0]==signature:
-            r=report[1];st.write(f"Ortak sonuçlanmış: {r['common_n']} / {r['total_archived']}")
+            r=report[1];st.write(f"Ortak sonuçlanmış: {r['common_n']} / {r['total_archived']}");v2751_show_missing(r)
             if r['metrics']:st.dataframe(pd.DataFrame([{'Model':k,**v} for k,v in r['metrics'].items()]).sort_values('log_loss'),hide_index=True)
             ref=r.get('sportoto_reference',{});st.write('Spor Toto %60 / %40 referansı:',ref.get('status','insufficient_groups'))
             if ref.get('metrics'):st.dataframe(pd.DataFrame([{'Model':k,**v} for k,v in ref['metrics'].items()]),hide_index=True)
@@ -7758,9 +7834,10 @@ def v273_daily_panel(key):
             for group,stat in r.get('research_strata',{}).items():
                 st.write(group,stat['n'])
                 if stat['metrics']:st.dataframe(pd.DataFrame([{'Model':k,**v} for k,v in stat['metrics'].items()]).sort_values('log_loss'),hide_index=True)
+            st.caption('Tüm araştırma paketleri (eksik maçlar dahil)');st.dataframe(pd.DataFrame(r.get('archive_packages',[])),hide_index=True)
             st.caption('15 maçlık grup isabeti: her modelin en yüksek olasılıklı tek tercihi; kupon performansı değildir.')
             st.dataframe(pd.DataFrame([{'Test':g['test_id'],'Durum':g['status'],**g['hits']} for g in r['daily15_groups']]),hide_index=True)
-            st.download_button('Birikimli performans JSON indir',json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False).encode(),file_name='SPOR_TOTO_V275_PERFORMANS.json',key='v273_report_download')
+            st.download_button('Birikimli performans JSON indir',json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False).encode(),file_name='SPOR_TOTO_V2751_PERFORMANS.json',key='v273_report_download')
 
 def v274_replay_test(snapshots):
     # Read-only replay. Never creates or modifies a prematch prediction archive.
@@ -7840,7 +7917,7 @@ def v274_technical_panel(key):
         st.download_button('Canlı teknik test raporunu indir',json.dumps(report,ensure_ascii=False,indent=2).encode(),file_name='V275_CANLI_TEKNIK_TEST.json',key='v2741_live_download')
 
 def v27_standalone():
-    st.title('Spor Toto AI PRO v27.5 — Dinamik lig havuzlu araştırma')
+    st.title('Spor Toto AI PRO v27.5.1 — Sonuç uzlaştırma ve araştırma')
     key=st.sidebar.text_input('API-Football PRO anahtarı',type='password',key='v27_standalone_key')
     source=st.radio('Araştırma kaynağı',['Adaptif günlük araştırma (1–15 maç)','Otomatik lig ve tarih taraması','Mevcut seçim / JSON yedeği','Fikstür ID gir','Teknik sistem testi'],key='v272_source')
     if source=='Teknik sistem testi':
