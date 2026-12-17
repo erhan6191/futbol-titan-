@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v27.5.1 — Result Reconciliation",
+    page_title="Spor Toto AI Pro v27.6 — Adaptive Historical Training",
     page_icon="🏆",
     layout="wide"
 )
@@ -332,7 +332,7 @@ if v221_historical:
 
 if not v221_historical and not v231_audit:
     with st.sidebar:
-        st.markdown("## 🏆 Spor Toto AI v27.5.1")
+        st.markdown("## 🏆 Spor Toto AI v27.6")
         st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
         st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
@@ -7266,6 +7266,76 @@ def v27_market_data(data):
     p=np.median([x[1] for x in triples],axis=0);return v27_p3(p/p.sum()).tolist(),n,updates
 
 
+V276_HISTORY_POLICY = 'ADAPTIVE_HISTORY_2_TO_5_V276'
+V276_LEGACY_POLICY = 'LEGACY_TWO_SEASONS'
+
+
+def v276_eligible_history(fixtures):
+    """Exact score-history warm-up gate of v26_history_features, without fetching stats."""
+    from collections import Counter, deque
+    counts=Counter();pending=deque();seen=set();out=[]
+    for f in sorted(fixtures,key=lambda z:(v23_stamp(z),int(z['fixture']['id']))):
+        fid=int(f['fixture']['id']);kick=v23_stamp(f)
+        if fid in seen:continue
+        seen.add(fid)
+        while pending and pending[0][0]<=kick-pd.Timedelta(hours=6):
+            _,h,a=pending.popleft();counts[h]+=1;counts[a]+=1
+        h,a=(int(f['teams'][x]['id']) for x in ('home','away'))
+        if min(counts[h],counts[a])>=5:out.append({'match_id':fid,'kickoff_utc':kick.isoformat(),'result':v26_label(f)})
+        pending.append((kick,h,a))
+    return out
+
+
+def v276_split_check(rows):
+    rows=sorted({r['match_id']:r for r in rows}.values(),key=lambda r:(r['kickoff_utc'],r['match_id']))
+    n=len(rows);report={'eligible_n':n,'train_n':0,'calibration_n':0,'ok':False}
+    if n<200:return report
+    cut=v27_time(rows[int(.8*n)]['kickoff_utc']);t=[r for r in rows if v27_time(r['kickoff_utc'])<=cut-pd.Timedelta(hours=6)];c=[r for r in rows if v27_time(r['kickoff_utc'])>=cut]
+    report.update(train_n=len(t),calibration_n=len(c),ok=len(t)>=100 and len(c)>=30 and set(r['result'] for r in t)=={0,1,2} and set(r['result'] for r in c)=={0,1,2})
+    return report
+
+
+def v276_history_options(client,lid,season,cutoff,excluded,max_seasons=5):
+    hist={};options=[];attempts=[];used=[]
+    for sy in range(season,season-max_seasons,-1):
+        if client.stopped or client.calls>=client.limit:break
+        data=client.get('fixtures',league=lid,season=sy,status='FT')
+        if data is None:
+            attempts.append({'season':sy,'status':'unavailable'});break
+        ff=v25_clean_fixtures([x for x in data if (x.get('league',{}).get('id'),x.get('league',{}).get('season'))==(lid,sy)],cutoff,excluded)
+        new={int(f['fixture']['id']):f for f in ff};merged={**hist,**new}
+        if len(merged)>3000:
+            attempts.append({'season':sy,'status':'history_cap','raw_n':len(merged)});break
+        hist=merged;used.append(sy)
+        if len(used)<2:continue
+        fixtures=sorted(hist.values(),key=v23_stamp);rows=v276_eligible_history(fixtures);check=v276_split_check(rows)
+        attempts.append({'season':sy,'status':'checked','raw_n':len(fixtures),**check})
+        options.append({'fixtures':fixtures,'rows':rows,'seasons':list(used),'check':check})
+        if check['ok']:break
+    return options,attempts
+
+
+def v276_choose_history(option_map):
+    # Prefer the original two-season window for the whole packet. Expand only if needed.
+    if not option_map or any(not v for v in option_map.values()):return None,{'eligible_n':0,'ok':False,'reason':'history_unavailable'}
+    selected={k:v[0] for k,v in option_map.items()}
+    def assess(sel):
+        raw=len({int(f['fixture']['id']) for x in sel.values() for f in x['fixtures']})
+        check=v276_split_check([r for x in sel.values() for r in x['rows']]);check['raw_n']=raw;check['ok']=check['ok'] and raw<=3000 and all(x['fixtures'] for x in sel.values())
+        return check
+    report=assess(selected)
+    if report['ok']:return selected,report
+    for depth in range(3,6):
+        for k in sorted(option_map):
+            candidate=next((x for x in option_map[k] if len(x['seasons'])==depth),None)
+            if candidate is None:continue
+            proposed={**selected,k:candidate};check=assess(proposed)
+            if check['raw_n']>3000:continue
+            selected=proposed;report=check
+            if report['ok']:return selected,report
+    return None,report
+
+
 def v27_collect(ids,key,matches=None):
     try:
         import sklearn, scipy
@@ -7288,14 +7358,21 @@ def v27_collect(ids,key,matches=None):
         cutoff=started-pd.Timedelta(hours=6);groups={};targets={}
         for f in current:
             lk=(int(f['league']['id']),int(f['league']['season']));targets.setdefault(lk,[]).append(f)
-            if lk not in groups:
-                ff=[]
-                for season in (lk[1]-1,lk[1]):
-                    data=client.get('fixtures',league=lk[0],season=season,status='FT')
-                    if data is None:raise ValueError('Lig geçmişi alınamadı; kayıt oluşturulmadı.')
-                    ff.extend(v25_clean_fixtures([x for x in data if (x.get('league',{}).get('id'),x.get('league',{}).get('season'))==(lk[0],season)],cutoff,set(ids)))
-                groups[lk]=sorted({int(x['fixture']['id']):x for x in ff}.values(),key=v23_stamp)
-        if len({k[0] for k in groups})!=len(groups):raise ValueError('Aynı lig için birden çok sezon bülteni desteklenmiyor.')
+        if len({k[0] for k in targets})!=len(targets):raise ValueError('Aynı lig için birden çok sezon bülteni desteklenmiyor.')
+        option_map={};history_attempts={}
+        for lk in targets:
+            options,attempts=v276_history_options(client,*lk,cutoff,set(ids),max_seasons=2)
+            option_map[lk]=options;history_attempts[str(lk[0])]=attempts
+        selected,precheck=v276_choose_history(option_map)
+        if selected is None:
+            for lk in targets:
+                options,attempts=v276_history_options(client,*lk,cutoff,set(ids))
+                option_map[lk]=options;history_attempts[str(lk[0])]=attempts
+            selected,precheck=v276_choose_history(option_map)
+        if selected is None:raise ValueError(f"2–5 sezon eğitim ön kontrolü başarısız: {precheck}; lig/sezon teşhisi: {history_attempts}. Farklı uygun maç grubu seçin.")
+        groups={lk:x['fixtures'] for lk,x in selected.items()}
+        history_policy=V276_HISTORY_POLICY if any(len(x['seasons'])>2 for x in selected.values()) else V276_LEGACY_POLICY
+        history_meta={'policy':history_policy,'precheck':precheck,'attempts':history_attempts,'seasons_by_league':{str(k[0]):v['seasons'] for k,v in selected.items()}}
         originals={int(f['fixture']['id']):f for ff in groups.values() for f in ff};allids=sorted(originals);details={}
         if not allids or len(allids)>3000:raise ValueError('Tarihsel veri hacmi sınırı (3000 maç) veya boş lig geçmişi.')
         for i in range(0,len(allids),20):
@@ -7306,7 +7383,7 @@ def v27_collect(ids,key,matches=None):
             if client.stopped:raise ValueError('Kota koruması; araştırma kaydı tamamlanamadı.')
             progress.progress(.10+.45*min(1,(i+20)/len(allids)),text='v27: geçmiş lig verileri')
         coverage=sum(bool(details.get(i,{}).get('statistics')) for i in allids)/len(allids)
-        if coverage<.8:raise ValueError('Geçmiş maç istatistiği kapsamı %80 altında; yeni model kaydı durduruldu.')
+        if coverage<.8:raise ValueError(f'Geçmiş maç istatistiği kapsamı %{100*coverage:.2f} (asgari %80); {len(allids)} ham maç; sezonlar: {history_meta["seasons_by_league"]}. Kayıt durduruldu.')
         rows=[];targetrows={};score_models={};league_info={}
         for lk,ff in groups.items():
             combined=v26_history_features(ff,details,targets=targets[lk]);rows.extend(r for r in combined if r['result'] is not None);targetrows.update({r['match_id']:r for r in combined if r['result'] is None})
@@ -7314,7 +7391,9 @@ def v27_collect(ids,key,matches=None):
             base=v23_prob(max(.05,float(np.mean([f['goals']['home'] for f in ff]))),max(.05,float(np.mean([f['goals']['away'] for f in ff])))).tolist()
             score_models[lk]=(v25_dc_fit(ff,force_poisson=True),v25_dc_fit(ff),base)
             league_info[str(lk[0])]={'season':lk[1],'history_n':len(ff),'stats_n':sum(bool(details.get(int(f['fixture']['id']),{}).get('statistics')) for f in ff),'poisson_fit_ok':score_models[lk][0] is not None,'dc_fit_ok':score_models[lk][1] is not None}
-        rows=list({r['match_id']:r for r in rows}.values());models,fit_meta=v27_fit_candidates(rows);records=[]
+        rows=list({r['match_id']:r for r in rows}.values());actual_check=v276_split_check(rows)
+        if not actual_check['ok']:raise ValueError(f'Gerçek eğitim/kalibrasyon kontrolü başarısız: {actual_check}; sezonlar: {history_meta["seasons_by_league"]}')
+        models,fit_meta=v27_fit_candidates(rows);fit_meta['history_selection']=history_meta;fit_meta['actual_check']=actual_check;records=[]
         for i,f in enumerate(current):
             fid=ids[i];_,kick,h,a,lid,season=v27_identity(f);pm,dc,base=score_models[(lid,season)];tr=targetrows.get(fid);fallback={};pred={'league_poisson':base};features=None if tr is None else tr['features'];counts={}
             for name in ('score','xg'):
@@ -7404,7 +7483,7 @@ def v27_archive_rows(snapshots,now=None):
         for r in obj['records']:
             fid=int(r['match_id'])
             if fid in seen:raise ValueError('Aynı maç için farklı kayıtlar var; önceden arşivlenen tek kaydı yükleyin.')
-            seen.add(fid);out.append({**r,'snapshot_utc':obj['snapshot_utc'],'started_utc':obj['started_utc'],'snapshot_sha256':digest,'daily_test_id':obj.get('daily_test_id',digest[:12])})
+            seen.add(fid);out.append({**r,'snapshot_utc':obj['snapshot_utc'],'started_utc':obj['started_utc'],'snapshot_sha256':digest,'daily_test_id':obj.get('daily_test_id',digest[:12]),'history_policy':obj.get('training',{}).get('history_selection',{}).get('policy',V276_LEGACY_POLICY)})
     return sorted(out,key=lambda r:(r['kickoff_utc'],r['match_id']))
 
 
@@ -7549,7 +7628,9 @@ def v27_evaluate(rows,labels,source,now=None):
             diff=-np.log(np.clip(preds[k][np.arange(n),y],1e-12,1))-base;sums=np.array([diff[b].sum() for b in blocks]);sizes=np.array([len(b) for b in blocks]);z=rng.integers(0,len(blocks),size=(3000,len(blocks)));means=sums[z].sum(1)/sizes[z].sum(1);ci[k]={'delta_log_loss_vs_market':float(diff.mean()),'ci95':np.quantile(means,[.025,.975]).tolist()}
         result['paired_week_bootstrap']=ci
     # Split by whole capture dates; earlier training results must precede later capture by 6h.
-    if n>=200:
+    if n>=200 and len({r.get('history_policy',V276_LEGACY_POLICY) for r in common})>1:
+        result['hybrid']={'status':'mixed_training_policy_no_hybrid'}
+    elif n>=200:
         dates=sorted({v27_time(r['snapshot_utc']).floor('D') for r in common});cut=dates[len(dates)//2];test=[r for r in common if v27_time(r['snapshot_utc'])>=cut];train=[r for r in common if v27_time(r['snapshot_utc'])<cut and v27_time(r['kickoff_utc'])+pd.Timedelta(hours=6)<=cut]
         if min(len(train),len(test))>=100:
             from scipy.optimize import minimize
@@ -7559,7 +7640,14 @@ def v27_evaluate(rows,labels,source,now=None):
             if fit.success and np.isfinite(fit.x).all():
                 w=np.maximum(fit.x,0);w/=w.sum();blend=np.einsum('nki,k->ni',z,w);result['hybrid']={'status':'retrospective_archive_holdout_only','split_utc':cut.isoformat(),'train_n':len(train),'test_n':len(test),'gap_excluded':n-len(train)-len(test),'weights':dict(zip(keys,w.tolist())),'test_metrics':{**{k:v26_metrics(z[:,i,:],ys) for i,k in enumerate(keys)},'hybrid':v26_metrics(blend,ys)}}
         else:result['hybrid']={'status':'insufficient_chronological_split','train_n':len(train),'test_n':len(test),'split_utc':cut.isoformat()}
-    result['rows']=[{'match_id':r['match_id'],'kickoff_utc':r['kickoff_utc'],'snapshot_sha256':r['snapshot_sha256'],'league_id':r['league_id'],'result':r['result'],'predictions':r['predictions'],'fallback':r['fallback']} for r in common]
+    result['rows']=[{'match_id':r['match_id'],'kickoff_utc':r['kickoff_utc'],'snapshot_sha256':r['snapshot_sha256'],'league_id':r['league_id'],'result':r['result'],'predictions':r['predictions'],'fallback':r['fallback'],'history_policy':r.get('history_policy',V276_LEGACY_POLICY)} for r in common]
+    result['history_policy_metrics']={}
+    for policy in sorted({r.get('history_policy',V276_LEGACY_POLICY) for r in common}):
+        mask=np.array([r.get('history_policy',V276_LEGACY_POLICY)==policy for r in common]);result['history_policy_metrics'][policy]={'n':int(mask.sum()),'metrics':{k:v26_metrics(p[mask],y[mask]) for k,p in preds.items()}}
+    result['fallback_model_metrics']={}
+    for k,p in preds.items():
+        fallback_key={'score_raw':'score','score_cal':'score','xg_raw':'xg','xg_cal':'xg'}.get(k,k)
+        mask=np.array([fallback_key in r['fallback'] for r in common]);result['fallback_model_metrics'][k]={name:{'n':int(m.sum()),'metrics':v26_metrics(p[m],y[m]) if m.any() else {}} for name,m in [('fallback',mask),('native',~mask)]}
     return result
 
 
@@ -7674,25 +7762,22 @@ def v275_quality(client,lid,season,tier,cutoff,excluded):
     # Provider declarations are preliminary, not proof of actual coverage.
     data=client.get('leagues',id=lid,season=season)
     meta=next((x for x in data or [] if x.get('league',{}).get('id')==lid),None)
-    if not meta:return 'league_metadata_unavailable',0
+    if not meta:return 'league_metadata_unavailable',0,[],[]
     expected='Cup' if tier==3 else 'League' if tier==4 else None
-    if expected and meta.get('league',{}).get('type')!=expected:return 'competition_type_mismatch',0
+    if expected and meta.get('league',{}).get('type')!=expected:return 'competition_type_mismatch',0,[],[]
     cov=next((x.get('coverage') or {} for x in meta.get('seasons',[]) if x.get('year')==season),{})
-    if (cov.get('fixtures') or {}).get('statistics_fixtures') is not True:return 'statistics_coverage_not_declared',0
-    if cov.get('odds') is not True:return 'odds_coverage_not_declared',0
-    hist={}
-    for sy in (season-1,season):
-        ff=client.get('fixtures',league=lid,season=sy,status='FT')
-        if ff is None:return 'history_unavailable',0
-        for f in v25_clean_fixtures([x for x in ff if (x.get('league',{}).get('id'),x.get('league',{}).get('season'))==(lid,sy)],cutoff,excluded):hist[int(f['fixture']['id'])]=f
-    n=len(hist)
-    if n<50:return 'history_below_50_precheck',n
-    if n>3000:return 'history_above_3000_limit',n
-    return 'precheck_pass',n
+    if (cov.get('fixtures') or {}).get('statistics_fixtures') is not True:return 'statistics_coverage_not_declared',0,[],[]
+    if cov.get('odds') is not True:return 'odds_coverage_not_declared',0,[],[]
+    options,attempts=v276_history_options(client,lid,season,cutoff,excluded)
+    if not options:return 'history_unavailable',0,[],attempts
+    n=len(options[-1]['fixtures'])
+    if n<50:return 'history_below_50_precheck',n,options,attempts
+    if not options[-1]['rows']:return 'warmup_no_eligible_history',n,options,attempts
+    return 'precheck_pass',n,options,attempts
 
 
 def v275_plan(matches,day,excluded,now,client,target=15):
-    rank={lid:i for i,lid in enumerate(V273_PRIORITY)};groups={};diagnostics={};chosen=[];total=0;selected_lids=set();checks=0
+    rank={lid:i for i,lid in enumerate(V273_PRIORITY)};groups={};diagnostics={};chosen=[];total=0;selected_lids=set();checks=0;options_by_group={};checked_options={};selected_history=None;precheck={}
     for m in matches:
         g=(m['lig_id'],m['season']);d=diagnostics.setdefault(g,{'league_id':g[0],'season':g[1],'league':m['lig'],'country':m['country'],'tier':m['tier'],'received':0,'eligible_time':0,'selected':0,'history_n':None,'reasons':{}});d['received']+=1
         reason=v275_time_reason(m,day,excluded,now)
@@ -7701,30 +7786,48 @@ def v275_plan(matches,day,excluded,now,client,target=15):
             d['reasons'][reason]=d['reasons'].get(reason,0)+1;continue
         d['eligible_time']+=1;groups.setdefault(g,[]).append(m)
     order=sorted(groups,key=lambda g:(groups[g][0]['tier'],rank.get(g[0],999),min(x['saat'] for x in groups[g]),g))
+    # Keep one slot open while pooled training remains insufficient; try next eligible league.
     for g in order:
         d=diagnostics[g];reason=None;n=0
-        if len(chosen)>=target and total>=200:reason='target_reached'
+        if len(chosen)>=target and selected_history is not None:reason='target_reached'
         elif checks>=18 or client.stopped:reason='precheck_budget_limit'
         elif g[0] in selected_lids:reason='multiple_seasons_same_league'
         else:
-            checks+=1;reason,n=v275_quality(client,*g,d['tier'],pd.Timestamp(now).tz_convert('UTC')-pd.Timedelta(hours=6),excluded);d['history_n']=n
+            checks+=1;reason,n,opts,attempts=v275_quality(client,*g,d['tier'],pd.Timestamp(now).tz_convert('UTC')-pd.Timedelta(hours=6),set());d.update(history_n=n,eligible_history_n=len(opts[-1]['rows']) if opts else 0,season_attempts=attempts)
             if reason=='precheck_pass':
-                if total+n>3000:reason='combined_history_above_3000_limit'
-                elif len(chosen)>=target:reason='target_reached'
+                checked_options[g]=opts
+                proposed={**options_by_group,g:opts};trial,check=v276_choose_history(proposed)
+                if sum(len(x[0]['fixtures']) for x in proposed.values())>3000:reason='combined_history_above_3000_limit'
+                elif selected_history is not None and trial is None:reason='would_invalidate_training_split'
                 else:
-                    room=target-len(chosen)-(1 if total+n<200 else 0)
+                    room=target-len(chosen)-(1 if trial is None and target>1 else 0)
                     take=sorted(groups[g],key=lambda m:(m['saat'],m['id']))[:max(0,room)]
                     if take:
-                        chosen.extend(take);total+=n;selected_lids.add(g[0]);d['selected']=len(take);reason='precheck_pass_selected'
+                        chosen.extend(take);options_by_group=proposed;selected_history=trial;precheck=check;selected_lids.add(g[0]);d['selected']=len(take);reason='precheck_pass_selected'
+                        if trial is not None and len(chosen)<target:
+                            # Fill remaining slots from already approved groups, in priority order.
+                            for gg in order:
+                                if gg not in options_by_group:continue
+                                existing={m['id'] for m in chosen};extra=[m for m in sorted(groups[gg],key=lambda m:(m['saat'],m['id'])) if m['id'] not in existing][:target-len(chosen)]
+                                chosen.extend(extra);diagnostics[gg]['selected']+=len(extra)
                     else:reason='reserve_slot_for_training_history'
         d['decision']=reason
-    # Raw history count is necessary, but feature generation can further reduce it.
-    if chosen and total<200:
+    if chosen and selected_history is None:
         for d in diagnostics.values():
-            if d['selected']:d['selected']=0;d['decision']='combined_history_below_200'
+            if d['selected']:d['selected']=0;d['decision']='combined_eligible_history_insufficient'
         chosen=[]
+    if not chosen:
+        # A previous insufficient group may consume capacity; try a self-sufficient alternative.
+        for g in order:
+            if g not in checked_options:continue
+            trial,check=v276_choose_history({g:checked_options[g]})
+            if trial is None:continue
+            chosen=sorted(groups[g],key=lambda m:(m['saat'],m['id']))[:target];selected_history=trial;precheck=check
+            diagnostics[g]['selected']=len(chosen);diagnostics[g]['decision']='alternate_training_group_selected';break
+    if selected_history:
+        for g,o in selected_history.items():diagnostics[g].update(planned_seasons=o['seasons'],planned_eligible_n=len(o['rows']))
     for d in diagnostics.values():d.setdefault('decision','no_time_or_policy_eligible_fixture')
-    return chosen,{'received_unique':len(matches),'chosen_n':len(chosen),'history_precheck_n':total,'league_checks':checks,'request_upper_bound':client.calls,'quota_stopped':client.stopped,'api_errors':client.errors,'leagues':list(diagnostics.values()),'note':'Ön kontrol: sağlayıcı kapsam beyanı ve ham geçmiş maç sayısı. Gerçek %80 istatistik kapsamı ve 200 uygun eğitim satırı kayıt aşamasında ayrıca zorunlu.'}
+    return chosen,{'received_unique':len(matches),'chosen_n':len(chosen),'history_precheck_n':precheck.get('raw_n',0),'training_precheck':precheck,'league_checks':checks,'request_upper_bound':client.calls,'quota_stopped':client.stopped,'api_errors':client.errors,'leagues':list(diagnostics.values()),'note':'2–5 sezon, 5 önceki maç ve 6 saat boşluk ile eğitim/kalibrasyon ön kontrolü. Gerçek istatistik kapsamı ve model eğitimi kayıt sırasında doğrulanır.'}
 
 
 def v275_scan(day,key,excluded,target=15):
@@ -7740,8 +7843,8 @@ def v275_show_diagnostics(report,key_suffix):
     if not report or 'leagues' not in report:return
     st.write(f"API: {report['api_raw_n']} maç | Ön seçim: {report['chosen_n']} | Lig kontrolü: {report['league_checks']}")
     with st.expander('Lig bazında seçim ve eleme teşhisi',expanded=not report['chosen_n']):
-        tr={'not_NS':'Başlamış / NS değil','other_date':'Tarih farklı','already_archived':'Arşivde var','within_60_min_or_past':'60 dk tamponu','outside_senior_research_policy':'Araştırma havuzu dışında','precheck_pass_selected':'Ön kontrol geçti / seçildi','target_reached':'15 maç hedefi doldu','precheck_budget_limit':'API ön kontrol sınırı','multiple_seasons_same_league':'Aynı lig farklı sezon','league_metadata_unavailable':'Lig kapsam bilgisi yok','competition_type_mismatch':'Organizasyon tipi uyuşmuyor','statistics_coverage_not_declared':'İstatistik kapsamı beyan edilmemiş','odds_coverage_not_declared':'Piyasa kapsamı beyan edilmemiş','history_unavailable':'Geçmiş veri alınamadı','history_below_50_precheck':'50 ham geçmiş maçtan az','history_above_3000_limit':'3000 geçmiş maç sınırı','combined_history_above_3000_limit':'Toplam geçmiş 3000 sınırı','combined_history_below_200':'Toplam ham geçmiş 200 altında','reserve_slot_for_training_history':'Eğitim geçmişi için yer ayrıldı','no_time_or_policy_eligible_fixture':'Zaman / havuz filtresi'}
-        table=[{'Lig ID':d['league_id'],'Lig':d['league'],'Ülke':d['country'],'Sezon':d['season'],'Kademe':d['tier'],'Gelen':d['received'],'Ön uygun':d['eligible_time'],'Ham geçmiş':d['history_n'],'Seçilen':d['selected'],'Karar':tr.get(d['decision'],d['decision']),'Eleme':'; '.join(f'{tr.get(k,k)}: {v}' for k,v in d['reasons'].items())} for d in report['leagues']]
+        tr={'not_NS':'Başlamış / NS değil','other_date':'Tarih farklı','already_archived':'Arşivde var','within_60_min_or_past':'60 dk tamponu','outside_senior_research_policy':'Araştırma havuzu dışında','precheck_pass_selected':'Ön kontrol geçti / seçildi','target_reached':'15 maç hedefi doldu','precheck_budget_limit':'API ön kontrol sınırı','multiple_seasons_same_league':'Aynı lig farklı sezon','league_metadata_unavailable':'Lig kapsam bilgisi yok','competition_type_mismatch':'Organizasyon tipi uyuşmuyor','statistics_coverage_not_declared':'İstatistik kapsamı beyan edilmemiş','odds_coverage_not_declared':'Piyasa kapsamı beyan edilmemiş','history_unavailable':'Geçmiş veri alınamadı','history_below_50_precheck':'50 ham geçmiş maçtan az','history_above_3000_limit':'3000 geçmiş maç sınırı','combined_history_above_3000_limit':'Toplam geçmiş 3000 sınırı','combined_history_below_200':'Toplam ham geçmiş 200 altında','combined_eligible_history_insufficient':'Uygun eğitim/kalibrasyon yetersiz','warmup_no_eligible_history':'5 maç geçmiş şartını sağlayan eğitim satırı yok','would_invalidate_training_split':'Mevcut uygun eğitim ayrımını bozuyor','alternate_training_group_selected':'Alternatif uygun eğitim grubu seçildi','reserve_slot_for_training_history':'Eğitim geçmişi için yer ayrıldı','no_time_or_policy_eligible_fixture':'Zaman / havuz filtresi'}
+        table=[{'Lig ID':d['league_id'],'Lig':d['league'],'Ülke':d['country'],'Sezon':d['season'],'Kademe':d['tier'],'Gelen':d['received'],'Ön uygun':d['eligible_time'],'Ham geçmiş':d['history_n'],'Uygun eğitim':d.get('planned_eligible_n',d.get('eligible_history_n')),'Sezonlar':', '.join(map(str,d.get('planned_seasons',[]))),'Seçilen':d['selected'],'Karar':tr.get(d['decision'],d['decision']),'Eleme':'; '.join(f'{tr.get(k,k)}: {v}' for k,v in d['reasons'].items())} for d in report['leagues']]
         st.dataframe(pd.DataFrame(table),hide_index=True,use_container_width=True)
         st.caption(report['note']);st.json({k:v for k,v in report.items() if k!='leagues'})
         st.download_button('Lig filtre teşhis JSON indir',json.dumps(report,ensure_ascii=False,indent=2).encode(),file_name='V275_LIG_TESHIS_'+report['date']+'.json',key='v275_diag_'+key_suffix)
@@ -7787,7 +7890,7 @@ def v273_daily_panel(key):
     except Exception as exc:st.error('Arşiv: '+str(exc));return
     excluded={r['match_id'] for r in rows}
     st.caption(f'Arşiv: {len(excluded)} benzersiz maç. Önceki tüm arşivleri her yeni oturumda yükleyin.')
-    st.caption('4 kademe: ana ligler, tamamlayıcı ligler/Avrupa kupaları, tanınan ulusal kupalar, tanınan diğer ligler. Lig kapsamı ve geçmiş veri ön kontrolü uygulanır. 60 dakika seçim tamponu ve 30 dakika kayıt kilidi korunur.')
+    st.caption('4 kademe: ana ligler, tamamlayıcı ligler/Avrupa kupaları, ulusal kupalar, diğer ligler. 2–5 sezon ve uygun eğitim satırı ön kontrolü. 60 dakika seçim tamponu ve 30 dakika kayıt kilidi korunur.')
     if st.button('Günün uygun maçlarını otomatik seç (hedef 15)',disabled=not key,key='v273_scan'):
         st.session_state.pop('v273_selection',None)
         try:
@@ -7799,6 +7902,8 @@ def v273_daily_panel(key):
         v275_show_diagnostics(saved[2],'daily')
         chosen=[m for m in saved[1] if v275_time_reason(m,day,excluded,datetime.now(ZoneInfo('Europe/Istanbul'))) is None]
         st.write(f'{len(chosen)}/15 uygun maç')
+        if chosen:
+            traincheck=saved[2].get('training_precheck',{});st.caption(f"Eğitim ön kontrolü: {traincheck.get('eligible_n',0)} uygun tarihsel maç | Eğitim: {traincheck.get('train_n',0)} | Kalibrasyon: {traincheck.get('calibration_n',0)}. Gerçek istatistik kapsamı kayıt sırasında doğrulanır.")
         st.dataframe(pd.DataFrame(chosen,columns=['lig','tarih','saat','ev','dep']),hide_index=True)
         if not chosen:st.warning('Uygun maç yok. Başka tarih seçin veya daha sonra yeniden tarayın.')
         elif len(chosen)<15:st.info(f'{len(chosen)} maçlık ek araştırma paketi oluşturulabilir; standart 15 maç isabet tablosundan ayrı tutulur.')
@@ -7806,7 +7911,7 @@ def v273_daily_panel(key):
             st.session_state.pop('v274_success',None);st.session_state.pop('v274_error',None)
             try:
                 snap=v27_collect([int(m['id']) for m in chosen],key,chosen)
-                obj=snap['payload'];obj['daily_test_id']='DAILY-'+str(day)+'-'+v27_digest(obj['selected_fixture_ids'])[:12];obj['research_mode']='ADAPTIVE_DAILY_V275';obj['selection_tiers']={str(m['id']):m['tier'] for m in chosen};snap['payload_sha256']=v27_digest(obj)
+                obj=snap['payload'];obj['daily_test_id']='DAILY-'+str(day)+'-'+v27_digest(obj['selected_fixture_ids'])[:12];obj['research_mode']='ADAPTIVE_DAILY_V276';obj['selection_tiers']={str(m['id']):m['tier'] for m in chosen};snap['payload_sha256']=v27_digest(obj)
                 v27_verify(snap);v27_archive_rows(allsnaps+[snap]);snaps.append(snap);st.session_state['v274_success']=f'{len(chosen)} maç kaydedildi.';st.session_state.pop('v274_error',None);st.rerun()
             except Exception as exc:st.session_state['v274_error']=f'{type(exc).__name__}: {exc}'
     if st.session_state.get('v274_error'):st.error('Kayıt oluşturulamadı: '+st.session_state['v274_error'])
@@ -7817,7 +7922,7 @@ def v273_daily_panel(key):
             for i,snap in enumerate(sorted(allsnaps,key=lambda x:(x['payload']['snapshot_utc'],x['payload_sha256'])),1):
                 obj=snap['payload'];date=v27_time(obj['snapshot_utc']).tz_convert('Europe/Istanbul').strftime('%Y-%m-%d');n=len(obj['records'])
                 z.writestr(f'TEST_{i:03d}_{date}_{n}_MAC_{snap["payload_sha256"][:12]}.json',json.dumps(snap,ensure_ascii=False,indent=2,allow_nan=False))
-        st.download_button('Birikimli araştırma arşivini ZIP indir',buf.getvalue(),file_name=f'SPOR_TOTO_V275_BIRIKIMLI_{len(rows)}_MAC.zip',key='v273_zip')
+        st.download_button('Birikimli araştırma arşivini ZIP indir',buf.getvalue(),file_name=f'SPOR_TOTO_V276_BIRIKIMLI_{len(rows)}_MAC.zip',key='v273_zip')
         signature=v27_digest(sorted(x['payload_sha256'] for x in allsnaps))
         if st.button('Birikimli API sonuçlarını getir ve değerlendir',disabled=not key,key='v273_eval'):
             st.session_state.pop('v273_report',None)
@@ -7834,10 +7939,13 @@ def v273_daily_panel(key):
             for group,stat in r.get('research_strata',{}).items():
                 st.write(group,stat['n'])
                 if stat['metrics']:st.dataframe(pd.DataFrame([{'Model':k,**v} for k,v in stat['metrics'].items()]).sort_values('log_loss'),hide_index=True)
+            st.caption('Eğitim politikası bazında ortak örneklem (betimsel; farklı maç grupları)')
+            for policy,stat in r.get('history_policy_metrics',{}).items():
+                st.write(policy,stat['n']);st.dataframe(pd.DataFrame([{'Model':k,**v} for k,v in stat['metrics'].items()]).sort_values('log_loss'),hide_index=True)
             st.caption('Tüm araştırma paketleri (eksik maçlar dahil)');st.dataframe(pd.DataFrame(r.get('archive_packages',[])),hide_index=True)
             st.caption('15 maçlık grup isabeti: her modelin en yüksek olasılıklı tek tercihi; kupon performansı değildir.')
             st.dataframe(pd.DataFrame([{'Test':g['test_id'],'Durum':g['status'],**g['hits']} for g in r['daily15_groups']]),hide_index=True)
-            st.download_button('Birikimli performans JSON indir',json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False).encode(),file_name='SPOR_TOTO_V2751_PERFORMANS.json',key='v273_report_download')
+            st.download_button('Birikimli performans JSON indir',json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False).encode(),file_name='SPOR_TOTO_V276_PERFORMANS.json',key='v273_report_download')
 
 def v274_replay_test(snapshots):
     # Read-only replay. Never creates or modifies a prematch prediction archive.
@@ -7892,9 +8000,7 @@ def v274_technical_panel(key):
             report['steps'].append({'step':'API fixture scan','status':'ok','n':diag['api_raw_n']})
             report['selection_diagnostics']=diag
             if chosen:
-                enough={d['league_id'] for d in diag['leagues'] if d['selected'] and (d['history_n'] or 0)>=200}
-                single=next((m for m in chosen if m['lig_id'] in enough),None)
-                if single is not None:chosen=[single]
+                pass # Preserve the jointly prechecked training package.
             if not chosen:
                 report['status']='partial';report['error']='API taraması başarılı; uygun maç yok. Canlı model testi atlandı. Arşiv teknik testi kullanılabilir.'
             else:
@@ -7917,7 +8023,7 @@ def v274_technical_panel(key):
         st.download_button('Canlı teknik test raporunu indir',json.dumps(report,ensure_ascii=False,indent=2).encode(),file_name='V275_CANLI_TEKNIK_TEST.json',key='v2741_live_download')
 
 def v27_standalone():
-    st.title('Spor Toto AI PRO v27.5.1 — Sonuç uzlaştırma ve araştırma')
+    st.title('Spor Toto AI PRO v27.6 — Adaptif tarihsel eğitim ve araştırma')
     key=st.sidebar.text_input('API-Football PRO anahtarı',type='password',key='v27_standalone_key')
     source=st.radio('Araştırma kaynağı',['Adaptif günlük araştırma (1–15 maç)','Otomatik lig ve tarih taraması','Mevcut seçim / JSON yedeği','Fikstür ID gir','Teknik sistem testi'],key='v272_source')
     if source=='Teknik sistem testi':
