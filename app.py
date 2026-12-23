@@ -17,7 +17,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 st.set_page_config(
-    page_title="Spor Toto AI Pro v27.6 — Adaptive Historical Training",
+    page_title="Spor Toto AI Pro v27.6.1 — Adaptive Historical Training",
     page_icon="🏆",
     layout="wide"
 )
@@ -332,7 +332,7 @@ if v221_historical:
 
 if not v221_historical and not v231_audit:
     with st.sidebar:
-        st.markdown("## 🏆 Spor Toto AI v27.6")
+        st.markdown("## 🏆 Spor Toto AI v27.6.1")
         st.caption("Sabit hedef • Minimum maliyet • Kesin banko tavanı")
         st.caption("Denetimli analiz • Canlı otomatik oynama kapalı • Kazanç garantisi yoktur")
 
@@ -7382,6 +7382,17 @@ def v27_collect(ids,key,matches=None):
                 if fid in part and orig and v27_identity(f)==v27_identity(orig) and f['fixture']['status']['short']=='FT' and f['goals']==orig['goals']:details[fid]=f
             if client.stopped:raise ValueError('Kota koruması; araştırma kaydı tamamlanamadı.')
             progress.progress(.10+.45*min(1,(i+20)/len(allids)),text='v27: geçmiş lig verileri')
+        if matches and any(m.get('coverage_probe') and m['lig_id']!=f['league']['id'] for m,f in zip(matches,current)):
+            raise ValueError('Lig bilgisi değişti. Seçimi yeniden yapın.')
+        probes={str(m['lig_id']):m['coverage_probe'] for m in (matches or []) if m.get('coverage_probe')}
+        if probes:
+            history_meta['coverage_probes']=probes
+            for (lid,sy),ff in groups.items():
+                if str(lid) not in probes:continue
+                good=sum(v2761_valid_stats(details.get(int(f['fixture']['id']),{})) for f in ff)
+                probes[str(lid)]={**probes[str(lid)],'valid_n':good,'total_n':len(ff)}
+                if good*5<4*len(ff):
+                    raise ValueError(f'Lig {lid}: doğrulanmış istatistik {good}/{len(ff)}, %80 altında. Genişletmeyi kapatıp tekrar tarayın.')
         coverage=sum(bool(details.get(i,{}).get('statistics')) for i in allids)/len(allids)
         if coverage<.8:raise ValueError(f'Geçmiş maç istatistiği kapsamı %{100*coverage:.2f} (asgari %80); {len(allids)} ham maç; sezonlar: {history_meta["seasons_by_league"]}. Kayıt durduruldu.')
         rows=[];targetrows={};score_models={};league_info={}
@@ -7728,11 +7739,42 @@ def v275_name(x):
     return ' '.join(''.join(c for c in unicodedata.normalize('NFKD',str(x).casefold().replace('ı','i')) if not unicodedata.combining(c)).split())
 
 
+# V27.6.1: verified identifiers from the 23 December diagnostic.
+V2761_EXTRA={274:'Indonesia',291:'Iran',290:'Iran',296:'Thailand',278:'Malaysia',
+             308:'Saudi-Arabia',310:'Albania',301:'United-Arab-Emirates',233:'Egypt',200:'Morocco'}
+
+def v2761_valid_stats(f):
+    try:
+        teams={int(f['teams'][side]['id']) for side in ('home','away')}
+        have={int(t['team']['id']) for t in f.get('statistics') or [] if v23_stats(t)}
+        return len(teams)==2 and teams<=have
+    except (ValueError,TypeError,KeyError,AttributeError,OverflowError):
+        return False
+
+def v2761_probe(client,fixtures):
+    # One batch distributed across the two seasons common to all history plans.
+    sample=[fixtures[int(i)] for i in np.linspace(0,len(fixtures)-1,min(20,len(fixtures)),dtype=int)]
+    originals={int(f['fixture']['id']):f for f in sample}
+    if len(originals)<20:return 'sample_too_small',0,len(originals)
+    if client.stopped or client.calls>=client.limit:return 'precheck_budget_limit',0,20
+    data=client.get('fixtures',ids='-'.join(map(str,originals)))
+    if client.stopped:return 'precheck_budget_limit',0,20
+    if data is None:return 'sample_api_error',0,20
+    valid=set()
+    for f in data:
+        try:
+            fid=int(f['fixture']['id']);orig=originals.get(fid)
+            if (orig and v27_identity(f)==v27_identity(orig) and f['fixture']['status']['short']=='FT'
+                    and f['goals']==orig['goals'] and v2761_valid_stats(f)):valid.add(fid)
+        except (ValueError,TypeError,KeyError,AttributeError,OverflowError):continue
+    return ('sample_ok' if len(valid)>=16 else 'sample_below_80'),len(valid),20
+
 def v275_tier(lid,country,name):
     name=v275_name(name)
     if V275_EXCLUDE.search(name):return None
     if lid in V273_PRIORITY[:6]:return 1
     if lid in V273_PRIORITY[6:]:return 2
+    if lid in V2761_EXTRA and V2761_EXTRA[lid]==country:return 5
     if country not in V275_COUNTRIES:return None
     if name in V275_CUP_NAMES:return 3
     if V275_LEAGUE_PATTERN.fullmatch(name):return 4
@@ -7758,21 +7800,30 @@ def v275_parse_fixtures(raw):
     return list(out.values()),bad
 
 
-def v275_quality(client,lid,season,tier,cutoff,excluded):
+def v275_quality(client,lid,season,tier,cutoff,excluded,diag,second_pass=False):
     # Provider declarations are preliminary, not proof of actual coverage.
     data=client.get('leagues',id=lid,season=season)
     meta=next((x for x in data or [] if x.get('league',{}).get('id')==lid),None)
+    if client.stopped:return 'precheck_budget_limit',0,[],[]
     if not meta:return 'league_metadata_unavailable',0,[],[]
-    expected='Cup' if tier==3 else 'League' if tier==4 else None
+    expected='Cup' if tier==3 else 'League' if tier in (4,5) else None
     if expected and meta.get('league',{}).get('type')!=expected:return 'competition_type_mismatch',0,[],[]
     cov=next((x.get('coverage') or {} for x in meta.get('seasons',[]) if x.get('year')==season),{})
-    if (cov.get('fixtures') or {}).get('statistics_fixtures') is not True:return 'statistics_coverage_not_declared',0,[],[]
+    declared=(cov.get('fixtures') or {}).get('statistics_fixtures') is True
+    diag.update(stats_declared=declared,odds_declared=cov.get('odds') is True)
     if cov.get('odds') is not True:return 'odds_coverage_not_declared',0,[],[]
+    if not declared and not getattr(client,'extended',True):return 'statistics_coverage_not_declared',0,[],[]
+    if not declared and not second_pass:return 'defer_probe',0,[],[]
     options,attempts=v276_history_options(client,lid,season,cutoff,excluded)
+    if client.stopped or (not options and client.calls>=client.limit):return 'precheck_budget_limit',0,[],attempts
     if not options:return 'history_unavailable',0,[],attempts
     n=len(options[-1]['fixtures'])
     if n<50:return 'history_below_50_precheck',n,options,attempts
     if not options[-1]['rows']:return 'warmup_no_eligible_history',n,options,attempts
+    if tier==5 or not declared:
+        status,good,size=v2761_probe(client,options[0]['fixtures'])
+        diag.update(sample_status=status,sample_valid=good,sample_n=size)
+        if status!='sample_ok':return status,n,[],attempts
     return 'precheck_pass',n,options,attempts
 
 
@@ -7787,13 +7838,25 @@ def v275_plan(matches,day,excluded,now,client,target=15):
         d['eligible_time']+=1;groups.setdefault(g,[]).append(m)
     order=sorted(groups,key=lambda g:(groups[g][0]['tier'],rank.get(g[0],999),min(x['saat'] for x in groups[g]),g))
     # Keep one slot open while pooled training remains insufficient; try next eligible league.
-    for g in order:
+    # Probe undeclared competitions after existing declared ones, before new leagues.
+    def scan_order():
+        for expanded in (False,True):
+            batch=[g for g in order if (diagnostics[g]['tier']==5)==expanded]
+            yield from batch
+            yield from (g for g in batch if diagnostics[g].get('decision')=='defer_probe')
+    for g in scan_order():
         d=diagnostics[g];reason=None;n=0
         if len(chosen)>=target and selected_history is not None:reason='target_reached'
-        elif checks>=18 or client.stopped:reason='precheck_budget_limit'
+        elif client.calls>=client.limit or client.stopped:reason='precheck_budget_limit'
         elif g[0] in selected_lids:reason='multiple_seasons_same_league'
         else:
-            checks+=1;reason,n,opts,attempts=v275_quality(client,*g,d['tier'],pd.Timestamp(now).tz_convert('UTC')-pd.Timedelta(hours=6),set());d.update(history_n=n,eligible_history_n=len(opts[-1]['rows']) if opts else 0,season_attempts=attempts)
+            deferred=d.get('decision')=='defer_probe'
+            if not deferred:checks+=1
+            reason,n,opts,attempts=v275_quality(client,*g,d['tier'],pd.Timestamp(now).tz_convert('UTC')-pd.Timedelta(hours=6),set(),d,deferred)
+            if reason=='defer_probe':
+                d['decision']=reason
+                continue
+            d.update(history_n=n,eligible_history_n=len(opts[-1]['rows']) if opts else 0,season_attempts=attempts)
             if reason=='precheck_pass':
                 checked_options[g]=opts
                 proposed={**options_by_group,g:opts};trial,check=v276_choose_history(proposed)
@@ -7825,29 +7888,44 @@ def v275_plan(matches,day,excluded,now,client,target=15):
             chosen=sorted(groups[g],key=lambda m:(m['saat'],m['id']))[:target];selected_history=trial;precheck=check
             diagnostics[g]['selected']=len(chosen);diagnostics[g]['decision']='alternate_training_group_selected';break
     if selected_history:
+        for m in chosen:
+            diag=diagnostics[m['lig_id'],m['season']]
+            if diag.get('sample_status')=='sample_ok':m['coverage_probe']={k:diag[k] for k in ('sample_n','sample_valid','stats_declared')}
         for g,o in selected_history.items():diagnostics[g].update(planned_seasons=o['seasons'],planned_eligible_n=len(o['rows']))
     for d in diagnostics.values():d.setdefault('decision','no_time_or_policy_eligible_fixture')
-    return chosen,{'received_unique':len(matches),'chosen_n':len(chosen),'history_precheck_n':precheck.get('raw_n',0),'training_precheck':precheck,'league_checks':checks,'request_upper_bound':client.calls,'quota_stopped':client.stopped,'api_errors':client.errors,'leagues':list(diagnostics.values()),'note':'2–5 sezon, 5 önceki maç ve 6 saat boşluk ile eğitim/kalibrasyon ön kontrolü. Gerçek istatistik kapsamı ve model eğitimi kayıt sırasında doğrulanır.'}
+    return chosen,{'received_unique':len(matches),'chosen_n':len(chosen),'history_precheck_n':precheck.get('raw_n',0),'training_precheck':precheck,'league_checks':checks,'request_upper_bound':client.calls,'quota_stopped':client.stopped,'api_errors':[e.split(' / ')[0] for e in client.errors],'leagues':list(diagnostics.values()),'note':'2–5 sezon, 5 önceki maç ve 6 saat boşluk ile eğitim/kalibrasyon ön kontrolü. Gerçek istatistik kapsamı ve model eğitimi kayıt sırasında doğrulanır.'}
 
 
-def v275_scan(day,key,excluded,target=15):
+def v275_scan(day,key,excluded,target=15,extended=True):
     client=V27Client(key,limit=60)
     raw,_=client.fresh('fixtures',date=str(day),timezone='Europe/Istanbul')
+    if client.remaining is not None:
+        client.limit=min(client.limit,client.calls+max(0,client.remaining-100))
     matches,bad=v275_parse_fixtures(raw)
+    client.extended=extended
+    if not extended:
+        for m in matches:
+            if m['tier']==5:m['tier']=None
     chosen,report=v275_plan(matches,day,excluded,datetime.now(ZoneInfo('Europe/Istanbul')),client,target)
-    report.update(api_raw_n=len(raw),invalid_rows=bad,date=str(day),scope='SELECTION_DIAGNOSTICS_ONLY')
+    report.update(version='27.6.1',extended=extended,scan_request_limit=client.limit,api_raw_n=len(raw),invalid_rows=bad,date=str(day),scope='SELECTION_DIAGNOSTICS_ONLY')
     return chosen,report
 
 
 def v275_show_diagnostics(report,key_suffix):
     if not report or 'leagues' not in report:return
     st.write(f"API: {report['api_raw_n']} maç | Ön seçim: {report['chosen_n']} | Lig kontrolü: {report['league_checks']}")
+    if report.get('version')=='27.6.1':
+        extra=[d for d in report['leagues'] if d['tier']==5]
+        st.caption(f"Ek liglerde ön aday {sum(d['eligible_time'] for d in extra)} · Seçilen {sum(d['selected'] for d in extra)} · Sorgu üst sınırı {report['request_upper_bound']}/{report['scan_request_limit']}")
+        if report['quota_stopped'] or any(d['decision']=='precheck_budget_limit' for d in report['leagues']):
+            st.warning('Kota veya sorgu koruması devreye girdi. Bazı ligler denetlenememiş olabilir.')
     with st.expander('Lig bazında seçim ve eleme teşhisi',expanded=not report['chosen_n']):
         tr={'not_NS':'Başlamış / NS değil','other_date':'Tarih farklı','already_archived':'Arşivde var','within_60_min_or_past':'60 dk tamponu','outside_senior_research_policy':'Araştırma havuzu dışında','precheck_pass_selected':'Ön kontrol geçti / seçildi','target_reached':'15 maç hedefi doldu','precheck_budget_limit':'API ön kontrol sınırı','multiple_seasons_same_league':'Aynı lig farklı sezon','league_metadata_unavailable':'Lig kapsam bilgisi yok','competition_type_mismatch':'Organizasyon tipi uyuşmuyor','statistics_coverage_not_declared':'İstatistik kapsamı beyan edilmemiş','odds_coverage_not_declared':'Piyasa kapsamı beyan edilmemiş','history_unavailable':'Geçmiş veri alınamadı','history_below_50_precheck':'50 ham geçmiş maçtan az','history_above_3000_limit':'3000 geçmiş maç sınırı','combined_history_above_3000_limit':'Toplam geçmiş 3000 sınırı','combined_history_below_200':'Toplam ham geçmiş 200 altında','combined_eligible_history_insufficient':'Uygun eğitim/kalibrasyon yetersiz','warmup_no_eligible_history':'5 maç geçmiş şartını sağlayan eğitim satırı yok','would_invalidate_training_split':'Mevcut uygun eğitim ayrımını bozuyor','alternate_training_group_selected':'Alternatif uygun eğitim grubu seçildi','reserve_slot_for_training_history':'Eğitim geçmişi için yer ayrıldı','no_time_or_policy_eligible_fixture':'Zaman / havuz filtresi'}
-        table=[{'Lig ID':d['league_id'],'Lig':d['league'],'Ülke':d['country'],'Sezon':d['season'],'Kademe':d['tier'],'Gelen':d['received'],'Ön uygun':d['eligible_time'],'Ham geçmiş':d['history_n'],'Uygun eğitim':d.get('planned_eligible_n',d.get('eligible_history_n')),'Sezonlar':', '.join(map(str,d.get('planned_seasons',[]))),'Seçilen':d['selected'],'Karar':tr.get(d['decision'],d['decision']),'Eleme':'; '.join(f'{tr.get(k,k)}: {v}' for k,v in d['reasons'].items())} for d in report['leagues']]
+        tr.update(sample_below_80='Örneklemde %80 sağlanmadı',sample_api_error='İstatistik sorgusu başarısız',sample_too_small='20 geçmiş maç yok')
+        table=[{'Lig ID':d['league_id'],'Örneklem':str(d['sample_valid'])+'/'+str(d['sample_n']) if 'sample_n' in d else '—','Lig':d['league'],'Ülke':d['country'],'Sezon':d['season'],'Kademe':d['tier'],'Gelen':d['received'],'Ön uygun':d['eligible_time'],'Ham geçmiş':d['history_n'],'Uygun eğitim':d.get('planned_eligible_n',d.get('eligible_history_n')),'Sezonlar':', '.join(map(str,d.get('planned_seasons',[]))),'Seçilen':d['selected'],'Karar':tr.get(d['decision'],d['decision']),'Eleme':'; '.join(f'{tr.get(k,k)}: {v}' for k,v in d['reasons'].items())} for d in report['leagues']]
         st.dataframe(pd.DataFrame(table),hide_index=True,use_container_width=True)
         st.caption(report['note']);st.json({k:v for k,v in report.items() if k!='leagues'})
-        st.download_button('Lig filtre teşhis JSON indir',json.dumps(report,ensure_ascii=False,indent=2).encode(),file_name='V275_LIG_TESHIS_'+report['date']+'.json',key='v275_diag_'+key_suffix)
+        st.download_button('Lig filtre teşhis JSON indir',json.dumps(report,ensure_ascii=False,indent=2).encode(),file_name='V2761_LIG_TESHIS_'+report['date']+'.json',key='v275_diag_'+key_suffix)
 
 
 def v273_group_metrics(rows, labels, now):
@@ -7866,9 +7944,9 @@ def v273_group_metrics(rows, labels, now):
     return out
 
 def v275_strata(result):
-    groups={'sportoto_core':[], 'original_complement':[], 'expanded_or_other':[]}
+    groups={'sportoto_core':[], 'original_complement':[], 'extra_v2761':[], 'expanded_or_other':[]}
     for r in result.get('rows',[]):
-        lid=r['league_id'];g='sportoto_core' if lid in V273_PRIORITY[:6] else 'original_complement' if lid in V273_PRIORITY[6:] else 'expanded_or_other';groups[g].append(r)
+        lid=r['league_id'];g='sportoto_core' if lid in V273_PRIORITY[:6] else 'original_complement' if lid in V273_PRIORITY[6:] else 'extra_v2761' if lid in V2761_EXTRA else 'expanded_or_other';groups[g].append(r)
     return {g:{'n':len(rr),'metrics':{k:v26_metrics([r['predictions'][k] for r in rr],[r['result'] for r in rr]) for k in V27_NAMES} if rr else {}} for g,rr in groups.items()}
 
 
@@ -7890,15 +7968,16 @@ def v273_daily_panel(key):
     except Exception as exc:st.error('Arşiv: '+str(exc));return
     excluded={r['match_id'] for r in rows}
     st.caption(f'Arşiv: {len(excluded)} benzersiz maç. Önceki tüm arşivleri her yeni oturumda yükleyin.')
-    st.caption('4 kademe: ana ligler, tamamlayıcı ligler/Avrupa kupaları, ulusal kupalar, diğer ligler. 2–5 sezon ve uygun eğitim satırı ön kontrolü. 60 dakika seçim tamponu ve 30 dakika kayıt kilidi korunur.')
+    extended=st.checkbox('Ek 10 ligi ve istatistik kapsamı belirtilmeyen organizasyonları denetle',value=True,key='v2761_extended')
+    st.caption('Ek adaylarda 20 geçmiş maçtan en az 16’sı, kayıtta lig geçmişinin en az %80’i doğrulanır. Tarama sınırı 60 sorgu. Klasik 4 kademe: ana ligler, tamamlayıcı ligler/Avrupa kupaları, ulusal kupalar, diğer ligler. 2–5 sezon ve uygun eğitim satırı ön kontrolü. 60 dakika seçim tamponu ve 30 dakika kayıt kilidi korunur.')
     if st.button('Günün uygun maçlarını otomatik seç (hedef 15)',disabled=not key,key='v273_scan'):
         st.session_state.pop('v273_selection',None)
         try:
-            chosen,diag=v275_scan(day,key,excluded)
+            chosen,diag=v275_scan(day,key,excluded,extended=extended)
             st.session_state['v273_selection']=(str(day),chosen,diag)
         except Exception as exc:st.error(str(exc))
     saved=st.session_state.get('v273_selection')
-    if saved and len(saved)==3 and saved[0]==str(day):
+    if saved and len(saved)==3 and saved[0]==str(day) and saved[2].get('extended')==extended:
         v275_show_diagnostics(saved[2],'daily')
         chosen=[m for m in saved[1] if v275_time_reason(m,day,excluded,datetime.now(ZoneInfo('Europe/Istanbul'))) is None]
         st.write(f'{len(chosen)}/15 uygun maç')
@@ -7911,7 +7990,7 @@ def v273_daily_panel(key):
             st.session_state.pop('v274_success',None);st.session_state.pop('v274_error',None)
             try:
                 snap=v27_collect([int(m['id']) for m in chosen],key,chosen)
-                obj=snap['payload'];obj['daily_test_id']='DAILY-'+str(day)+'-'+v27_digest(obj['selected_fixture_ids'])[:12];obj['research_mode']='ADAPTIVE_DAILY_V276';obj['selection_tiers']={str(m['id']):m['tier'] for m in chosen};snap['payload_sha256']=v27_digest(obj)
+                obj=snap['payload'];obj['daily_test_id']='DAILY-'+str(day)+'-'+v27_digest(obj['selected_fixture_ids'])[:12];obj['research_mode']='ADAPTIVE_DAILY_V2761';obj['selection_tiers']={str(m['id']):m['tier'] for m in chosen};snap['payload_sha256']=v27_digest(obj)
                 v27_verify(snap);v27_archive_rows(allsnaps+[snap]);snaps.append(snap);st.session_state['v274_success']=f'{len(chosen)} maç kaydedildi.';st.session_state.pop('v274_error',None);st.rerun()
             except Exception as exc:st.session_state['v274_error']=f'{type(exc).__name__}: {exc}'
     if st.session_state.get('v274_error'):st.error('Kayıt oluşturulamadı: '+st.session_state['v274_error'])
@@ -7922,7 +8001,7 @@ def v273_daily_panel(key):
             for i,snap in enumerate(sorted(allsnaps,key=lambda x:(x['payload']['snapshot_utc'],x['payload_sha256'])),1):
                 obj=snap['payload'];date=v27_time(obj['snapshot_utc']).tz_convert('Europe/Istanbul').strftime('%Y-%m-%d');n=len(obj['records'])
                 z.writestr(f'TEST_{i:03d}_{date}_{n}_MAC_{snap["payload_sha256"][:12]}.json',json.dumps(snap,ensure_ascii=False,indent=2,allow_nan=False))
-        st.download_button('Birikimli araştırma arşivini ZIP indir',buf.getvalue(),file_name=f'SPOR_TOTO_V276_BIRIKIMLI_{len(rows)}_MAC.zip',key='v273_zip')
+        st.download_button('Birikimli araştırma arşivini ZIP indir',buf.getvalue(),file_name=f'SPOR_TOTO_V2761_BIRIKIMLI_{len(rows)}_MAC.zip',key='v273_zip')
         signature=v27_digest(sorted(x['payload_sha256'] for x in allsnaps))
         if st.button('Birikimli API sonuçlarını getir ve değerlendir',disabled=not key,key='v273_eval'):
             st.session_state.pop('v273_report',None)
@@ -7935,7 +8014,7 @@ def v273_daily_panel(key):
             if r['metrics']:st.dataframe(pd.DataFrame([{'Model':k,**v} for k,v in r['metrics'].items()]).sort_values('log_loss'),hide_index=True)
             ref=r.get('sportoto_reference',{});st.write('Spor Toto %60 / %40 referansı:',ref.get('status','insufficient_groups'))
             if ref.get('metrics'):st.dataframe(pd.DataFrame([{'Model':k,**v} for k,v in ref['metrics'].items()]),hide_index=True)
-            st.caption('Araştırma katmanları (ortak sonuçlanmış maçlar): ana Spor Toto ligleri, eski tamamlayıcı ligler ve genişletilmiş/diğer ligler.')
+            st.caption('Araştırma katmanları (ortak sonuçlanmış maçlar): ana Spor Toto ligleri, eski tamamlayıcı ligler, 10 ek lig (extra_v2761) ve diğer ligler.')
             for group,stat in r.get('research_strata',{}).items():
                 st.write(group,stat['n'])
                 if stat['metrics']:st.dataframe(pd.DataFrame([{'Model':k,**v} for k,v in stat['metrics'].items()]).sort_values('log_loss'),hide_index=True)
@@ -7945,7 +8024,7 @@ def v273_daily_panel(key):
             st.caption('Tüm araştırma paketleri (eksik maçlar dahil)');st.dataframe(pd.DataFrame(r.get('archive_packages',[])),hide_index=True)
             st.caption('15 maçlık grup isabeti: her modelin en yüksek olasılıklı tek tercihi; kupon performansı değildir.')
             st.dataframe(pd.DataFrame([{'Test':g['test_id'],'Durum':g['status'],**g['hits']} for g in r['daily15_groups']]),hide_index=True)
-            st.download_button('Birikimli performans JSON indir',json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False).encode(),file_name='SPOR_TOTO_V276_PERFORMANS.json',key='v273_report_download')
+            st.download_button('Birikimli performans JSON indir',json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False).encode(),file_name='SPOR_TOTO_V2761_PERFORMANS.json',key='v273_report_download')
 
 def v274_replay_test(snapshots):
     # Read-only replay. Never creates or modifies a prematch prediction archive.
@@ -8023,7 +8102,7 @@ def v274_technical_panel(key):
         st.download_button('Canlı teknik test raporunu indir',json.dumps(report,ensure_ascii=False,indent=2).encode(),file_name='V275_CANLI_TEKNIK_TEST.json',key='v2741_live_download')
 
 def v27_standalone():
-    st.title('Spor Toto AI PRO v27.6 — Adaptif tarihsel eğitim ve araştırma')
+    st.title('Spor Toto AI PRO v27.6.1 — Adaptif tarihsel eğitim ve araştırma')
     key=st.sidebar.text_input('API-Football PRO anahtarı',type='password',key='v27_standalone_key')
     source=st.radio('Araştırma kaynağı',['Adaptif günlük araştırma (1–15 maç)','Otomatik lig ve tarih taraması','Mevcut seçim / JSON yedeği','Fikstür ID gir','Teknik sistem testi'],key='v272_source')
     if source=='Teknik sistem testi':
